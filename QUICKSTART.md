@@ -120,7 +120,7 @@ Sim! Depois de carregar uma vez, você pode usar offline. (Obs: funcionalidades 
 
 ### As cartas são atualizadas?
 
-A versão 1.1.0 contém 60 cartas cadastradas e cobre as 32 arenas da Trophy Road. O catálogo de cartas ainda é parcial.
+A versão 1.2.0 contém 60 cartas cadastradas, cobre as 32 arenas da Trophy Road e compara combinações completas de deck. O catálogo de cartas ainda é parcial.
 
 ### Posso compartilhar meus decks?
 
@@ -249,5 +249,5 @@ Encontrou um bug ou tem uma sugestão?
 
 ---
 
-**Deck Royale** - Versão 1.1.0
-**Última Atualização**: 2026-02-04
+**Deck Royale** - Versão 1.2.0
+**Última Atualização**: 2026-11-17

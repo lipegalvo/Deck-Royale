@@ -5,8 +5,8 @@
 **Deck Royale** é um gerador inteligente de decks para Clash Royale, desenvolvido como uma aplicação web completa e interativa.
 
 ### Status do Projeto
-- ✅ **Versão**: 1.1.0
-- ✅ **Status**: Funcional; catálogo de cartas parcial; publicação pendente
+- ✅ **Versão**: 1.2.0
+- ✅ **Status**: Publicado; catálogo de cartas parcial
 - ✅ **Última Atualização**: 2026-11-17
 - ✅ **Linhas de Código**: ~20,000+
 
@@ -408,7 +408,7 @@ Ver **LICENSE** para texto completo.
 ## 📞 Informações de Contato
 
 - **Nome do Projeto**: Deck Royale
-- **Versão**: 1.1.0
+- **Versão**: 1.2.0
 - **Data de Lançamento**: 2026-02-04
 - **Tipo**: Aplicação Web Estática
 - **Licença**: MIT
@@ -465,4 +465,4 @@ Ver **LICENSE** para texto completo.
 
 **Última Atualização**: 2026-11-17
 **Status**: ✅ Completo e Funcional
-**Versão**: 1.1.0
+**Versão**: 1.2.0

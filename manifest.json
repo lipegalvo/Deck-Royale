@@ -25,7 +25,7 @@
   "related_applications": [],
   "prefer_related_applications": false,
   "scope": "./",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "features": [
     "Geração inteligente de decks",
     "Análise estratégica completa",

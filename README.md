@@ -1,6 +1,6 @@
 # 🏆 Deck Royale - Gerador Inteligente de Decks
 
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Status](https://img.shields.io/badge/status-active-success)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -235,11 +235,11 @@ Contém todos os dados estáticos:
 #### `js/deckGenerator.js`
 Engine principal do sistema:
 - **Classe DeckGenerator**
-  - `generateDeck()`: Geração inteligente
+  - `generateDeck()`: Busca em feixe para comparar combinações completas de 8 cartas
   - `getAvailableCards()`: Filtragem por arena
-  - `canAddCard()`: Validação de regras
-  - `buildRequiredSlots()`: Construção de slots necessários
-  - `scoreCard()`: Pontuação de cartas
+  - `canAddCard()`: Validação de duplicatas e limites de categoria
+  - `scoreDeck()`: Pontuação por funções defensivas/ofensivas, sinergia, ciclo, elixir e estilo
+  - `getCardRoles()`: Identificação de papéis táticos além da categoria
   - `calculateAvgElixir()`: Cálculo de média
   - `determineDeckArchetype()`: Identificação de arquétipo
   - `generateExplanation()`: Geração de textos explicativos
@@ -400,7 +400,7 @@ Usuário → UI Manager → Deck Generator → Data Layer
 
 ### Regras de Composição
 
-Cada deck DEVE ter:
+O gerador tenta equilibrar os papéis abaixo e penaliza lacunas, respeitando os limites por categoria:
 - **1-2 tanques**: Absorver dano e liderar pushes
 - **1-2 cartas aéreas**: Defesa e ataque aéreo
 - **1 construção defensiva**: Puxar tropas inimigas
@@ -419,18 +419,15 @@ Cada deck DEVE ter:
    - Tenta incluir cartas favoritas do usuário
    - Valida se mantém equilíbrio do deck
 
-3. **Preenchimento por Categoria**
-   - Itera sobre categorias necessárias
-   - Seleciona melhor carta para cada slot
-   - Sistema de pontuação considera:
-     - Custo de elixir
-     - Raridade da carta
-     - Sinergia com estilo de jogo
-     - Balanceamento de média de elixir
+3. **Busca de combinações**
+   - Mantém várias combinações parciais promissoras enquanto monta o deck
+   - Dá prioridade a condição de vitória, defesa aérea, dano em área e resposta a tanques
+   - Avalia sinergias conhecidas e ajusta o custo médio ao estilo escolhido
+   - Não usa raridade como substituto de força ou compatibilidade
 
-4. **Preenchimento de Slots Restantes**
-   - Identifica categorias que precisam de reforço
-   - Adiciona cartas para balancear o deck
+4. **Escolha e explicação**
+   - Compara as combinações completas e escolhe entre as melhores
+   - Explica o plano ofensivo, as respostas defensivas e as limitações das cartas selecionadas
 
 5. **Validação Final**
    - Verifica se deck tem 8 cartas
@@ -622,9 +619,9 @@ Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalh
 ## 📞 Contato
 
 - **Projeto**: Deck Royale
-- **Versão**: 1.1.0
+- **Versão**: 1.2.0
 - **Status**: Ativo e em desenvolvimento
-- **Última Atualização**: 2026-02-04
+- **Última Atualização**: 2026-11-17
 
 ---
 

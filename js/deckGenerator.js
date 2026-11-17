@@ -1,3 +1,16 @@
+// Roles enrich the category data so the generator can judge actual deck answers,
+// rather than treating rarity or category labels as a measure of card strength.
+const CARD_ROLE_IDS = {
+    winConditions: new Set([3, 14, 20, 22, 23, 24, 40]),
+    airDefenseUnits: new Set([2, 8, 17, 25, 27, 28, 29, 30, 32, 34, 35]),
+    airDefenseSpells: new Set([41, 42, 43, 44, 45, 48, 49, 53]),
+    splashDamage: new Set([8, 10, 12, 27, 28, 30, 38, 41, 42, 44, 45, 49, 53, 54, 58]),
+    tankKillers: new Set([5, 7, 15, 21, 28, 34, 35]),
+    pullBuildings: new Set([31, 32, 34, 35, 36, 38]),
+    cloneSynergy: new Set([12, 17, 20, 23, 24, 29]),
+    heavyTanks: new Set([3, 15, 20, 56])
+};
+
 // ===== DECK GENERATOR ENGINE =====
 
 class DeckGenerator {
@@ -7,117 +20,57 @@ class DeckGenerator {
 
     // Generate intelligent deck based on arena, style, and favorite cards
     generateDeck(arenaNumber, playStyle = null, favoriteCards = []) {
-        console.log('Generating deck for arena:', arenaNumber, 'style:', playStyle, 'favorites:', favoriteCards);
-
-        // Get available cards for this arena
         const availableCards = this.getAvailableCards(arenaNumber);
-        
         if (availableCards.length < 8) {
             throw new Error('Not enough cards available for this arena');
         }
 
-        // Initialize deck composition tracking
-        const deckComposition = {
-            tank: 0,
-            air: 0,
-            defense: 0,
-            light_spell: 0,
-            heavy_spell: 0,
-            support: 0,
-            cycle: 0,
-            ranged: 0
-        };
-
-        const selectedCards = [];
-        const favoriteCardObjects = favoriteCards.map(id => CARDS.find(c => c.id === id)).filter(c => c);
-
-        // Step 1: Try to include favorite cards if they fit
-        for (const favCard of favoriteCardObjects) {
-            if (selectedCards.length < 8 && availableCards.find(c => c.id === favCard.id)) {
-                if (this.canAddCard(favCard, deckComposition, selectedCards)) {
-                    selectedCards.push(favCard);
-                    deckComposition[favCard.category]++;
+        const favoriteIds = [...new Set(favoriteCards)];
+        const selectedFavorites = [];
+        let favoriteComposition = this.createComposition();
+        favoriteIds
+            .map(id => availableCards.find(card => card.id === id))
+            .filter(Boolean)
+            .forEach(card => {
+                if (selectedFavorites.length < DECK_RULES.deckSize &&
+                    this.canAddCard(card, favoriteComposition, selectedFavorites)) {
+                    selectedFavorites.push(card);
+                    favoriteComposition[card.category]++;
                 }
-            }
+            });
+
+        // Beam search evaluates whole partial decks, keeping several promising
+        // combinations alive so early choices can be corrected by later synergy.
+        let beam = [{ cards: selectedFavorites, composition: favoriteComposition }];
+        while (beam[0].cards.length < DECK_RULES.deckSize) {
+            const expanded = [];
+            beam.forEach(state => {
+                availableCards.forEach(card => {
+                    if (!this.canAddCard(card, state.composition, state.cards)) return;
+                    const cards = [...state.cards, card];
+                    const composition = { ...state.composition, [card.category]: (state.composition[card.category] || 0) + 1 };
+                    const score = this.scoreDeck(cards, playStyle);
+                    expanded.push({ cards, composition, score });
+                });
+            });
+
+            if (expanded.length === 0) break;
+            beam = this.retainDiverseStates(expanded, 56);
         }
 
-        // Step 2: Fill required categories with smart selection
-        const requiredSlots = this.buildRequiredSlots(playStyle);
-        
-        for (const slot of requiredSlots) {
-            if (selectedCards.length >= 8) break;
-
-            // Check if we already have enough of this category
-            const currentCount = deckComposition[slot.category] || 0;
-            const maxForCategory = DECK_RULES.requiredCategories[slot.category]?.max || 3;
-            
-            if (currentCount >= maxForCategory) continue;
-
-            // Find best card for this slot
-            const candidate = this.findBestCardForSlot(
-                slot,
-                availableCards,
-                selectedCards,
-                deckComposition,
-                playStyle
-            );
-
-            if (candidate) {
-                selectedCards.push(candidate);
-                deckComposition[candidate.category]++;
-            }
-        }
-
-        // Step 3: Fill remaining slots with balanced cards
-        while (selectedCards.length < 8) {
-            const remainingSlot = this.determineNeededCategory(deckComposition, selectedCards);
-            const candidate = this.findBestCardForSlot(
-                remainingSlot,
-                availableCards,
-                selectedCards,
-                deckComposition,
-                playStyle
-            );
-
-            if (!candidate) {
-                // Fallback: add any valid card
-                const anyCard = availableCards.find(card => 
-                    !selectedCards.find(sc => sc.id === card.id) &&
-                    this.canAddCard(card, deckComposition, selectedCards)
-                );
-                if (anyCard) {
-                    selectedCards.push(anyCard);
-                    deckComposition[anyCard.category]++;
-                } else {
-                    break; // Can't add more cards
-                }
-            } else {
-                selectedCards.push(candidate);
-                deckComposition[candidate.category]++;
-            }
-        }
-
-        // Step 4: Complete the deck without breaking category limits.
-        while (selectedCards.length < DECK_RULES.deckSize) {
-            const card = availableCards.find(candidate =>
-                !selectedCards.some(selected => selected.id === candidate.id) &&
-                (deckComposition[candidate.category] || 0) <
-                    (DECK_RULES.requiredCategories[candidate.category]?.max || 3)
-            );
-            if (!card) break;
-
-            selectedCards.push(card);
-            deckComposition[card.category]++;
-        }
-
-        if (selectedCards.length !== DECK_RULES.deckSize) {
+        const completeDecks = beam.filter(state => state.cards.length === DECK_RULES.deckSize);
+        if (completeDecks.length === 0) {
             throw new Error('Não foi possível montar um deck completo com as regras atuais.');
         }
-        // Calculate deck statistics
+
+        completeDecks.sort((a, b) => b.score - a.score);
+        const bestScore = completeDecks[0].score;
+        const finalists = completeDecks.filter(state => state.score >= bestScore - 3).slice(0, 6);
+        const selectedState = finalists[Math.floor(Math.random() * finalists.length)];
+        const selectedCards = selectedState.cards;
+        const deckComposition = selectedState.composition;
         const avgElixir = this.calculateAvgElixir(selectedCards);
         const deckCategory = this.determineDeckArchetype(selectedCards, deckComposition, playStyle);
-
-        // Generate explanation
         const explanation = this.generateExplanation(selectedCards, deckComposition, deckCategory, playStyle);
 
         this.generatedDeck = {
@@ -169,148 +122,156 @@ class DeckGenerator {
         return CARDS.filter(card => card.unlockedArena <= arenaNumber);
     }
 
-    // Check if card can be added to deck
-    canAddCard(card, composition, currentDeck) {
-        // Don't add duplicates
-        if (currentDeck.find(c => c.id === card.id)) return false;
-
-        // Check category limits
-        const category = card.category;
-        const currentCount = composition[category] || 0;
-        const maxAllowed = DECK_RULES.requiredCategories[category]?.max || 3;
-
-        if (currentCount >= maxAllowed) return false;
-
-        // Check elixir average
-        const currentElixir = this.calculateAvgElixir([...currentDeck, card]);
-        if (currentElixir > DECK_RULES.maxElixirAvg + 0.5) return false;
-
-        return true;
+    createComposition() {
+        return {
+            tank: 0, air: 0, defense: 0, light_spell: 0,
+            heavy_spell: 0, support: 0, cycle: 0, ranged: 0
+        };
     }
 
-    // Build required slots based on play style
-    buildRequiredSlots(playStyle) {
-        const baseSlots = [
-            { category: 'tank', priority: 10 },
-            { category: 'air', priority: 9 },
-            { category: 'defense', priority: 9 },
-            { category: 'light_spell', priority: 10 },
-            { category: 'heavy_spell', priority: 6 },
-            { category: 'support', priority: 8 },
-            { category: 'ranged', priority: 8 },
-            { category: 'cycle', priority: 7 }
-        ];
+    // Check duplicate and category limits; elixir is scored as a deck-level tradeoff.
+    canAddCard(card, composition, currentDeck) {
+        if (currentDeck.length >= DECK_RULES.deckSize || currentDeck.some(selected => selected.id === card.id)) return false;
+        const maxAllowed = DECK_RULES.requiredCategories[card.category]?.max || 3;
+        return (composition[card.category] || 0) < maxAllowed;
+    }
 
-        // Adjust priorities based on play style
-        if (playStyle && PLAY_STYLES[playStyle]) {
-            const stylePrefs = PLAY_STYLES[playStyle].preferredCategories;
-            baseSlots.forEach(slot => {
-                if (stylePrefs.includes(slot.category)) {
-                    slot.priority += 3;
-                }
+    getCardRoles(card) {
+        return {
+            winCondition: CARD_ROLE_IDS.winConditions.has(card.id),
+            airDefenseUnit: CARD_ROLE_IDS.airDefenseUnits.has(card.id),
+            airDefenseSpell: CARD_ROLE_IDS.airDefenseSpells.has(card.id),
+            splash: CARD_ROLE_IDS.splashDamage.has(card.id),
+            tankKiller: CARD_ROLE_IDS.tankKillers.has(card.id),
+            pullBuilding: CARD_ROLE_IDS.pullBuildings.has(card.id),
+            cheapCycle: card.elixir <= 2.5,
+            spell: card.type === 'spell',
+            troop: card.type === 'troop',
+            defensiveBuilding: card.type === 'building' && CARD_ROLE_IDS.pullBuildings.has(card.id),
+            support: ['support', 'ranged', 'air'].includes(card.category)
+        };
+    }
+
+    getDeckShape(cards) {
+        const composition = this.createComposition();
+        cards.forEach(card => { composition[card.category] = (composition[card.category] || 0) + 1; });
+        const roles = cards.map(card => this.getCardRoles(card));
+        const count = key => roles.filter(role => role[key]).length;
+        return [
+            composition.tank, composition.air, composition.defense, composition.light_spell,
+            composition.heavy_spell, composition.support, composition.cycle, composition.ranged,
+            Math.min(1, count('winCondition')), Math.min(2, count('airDefenseUnit')),
+            Math.min(1, count('splash')), Math.min(2, count('cheapCycle'))
+        ].join(':');
+    }
+
+    retainDiverseStates(states, limit) {
+        states.sort((a, b) => b.score - a.score);
+        const retained = [];
+        const shapeCounts = new Map();
+        const seenDecks = new Set();
+
+        states.forEach(state => {
+            if (retained.length >= limit) return;
+            const deckKey = state.cards.map(card => card.id).sort((a, b) => a - b).join(',');
+            if (seenDecks.has(deckKey)) return;
+            const shape = this.getDeckShape(state.cards);
+            const count = shapeCounts.get(shape) || 0;
+            if (count >= 4) return;
+            retained.push(state);
+            seenDecks.add(deckKey);
+            shapeCounts.set(shape, count + 1);
+        });
+
+        if (retained.length < limit) {
+            states.forEach(state => {
+                if (retained.length >= limit) return;
+                const deckKey = state.cards.map(card => card.id).sort((a, b) => a - b).join(',');
+                if (seenDecks.has(deckKey)) return;
+                retained.push(state);
+                seenDecks.add(deckKey);
+            });
+        }
+        return retained;
+    }
+
+    scoreDeck(cards, playStyle) {
+        const complete = cards.length === DECK_RULES.deckSize;
+        const composition = this.createComposition();
+        cards.forEach(card => { composition[card.category] = (composition[card.category] || 0) + 1; });
+        const roles = cards.map(card => this.getCardRoles(card));
+        const count = key => roles.filter(role => role[key]).length;
+        const hasId = id => cards.some(card => card.id === id);
+        const average = this.calculateAvgElixir(cards);
+        const style = playStyle && PLAY_STYLES[playStyle] ? PLAY_STYLES[playStyle] : null;
+        const targetRange = style ? style.avgElixirRange : [3.0, 4.0];
+        const idealAverage = (targetRange[0] + targetRange[1]) / 2;
+        let score = 0;
+
+        // Core card-category coverage; extra cards in the same role have lower value.
+        Object.entries(DECK_RULES.requiredCategories).forEach(([category, rules]) => {
+            const present = composition[category] || 0;
+            score += Math.min(present, rules.min) * 7;
+            if (present > rules.min) score += Math.min(present - rules.min, 1) * 1.5;
+            if (complete && present < rules.min) score -= (rules.min - present) * 20;
+            if (present > rules.max) score -= (present - rules.max) * 40;
+        });
+
+        // Tactical coverage matters more than card rarity.
+        const winConditions = count('winCondition');
+        const airAnswers = count('airDefenseUnit') + count('airDefenseSpell') * 0.5;
+        const splashAnswers = count('splash');
+        score += Math.min(winConditions, 1) * 22 + Math.min(Math.max(winConditions - 1, 0), 1) * 3;
+        score += Math.min(airAnswers, 1) * 8 + Math.min(Math.max(airAnswers - 1, 0), 1) * 7;
+        score += Math.min(splashAnswers, 1) * 9 + Math.min(Math.max(splashAnswers - 1, 0), 1) * 3;
+        score += Math.min(count('tankKiller'), 1) * 8;
+        score += Math.min(count('defensiveBuilding'), 1) * 5;
+        score += Math.min(composition.heavy_spell || 0, 1) * 5;
+
+        const cheapCards = count('cheapCycle');
+        score += Math.min(cheapCards, 2) * 4 + Math.min(Math.max(cheapCards - 2, 0), 1) * 2;
+        const spellCount = count('spell');
+        if (spellCount >= 2) score += 5;
+        if (spellCount > 3) score -= (spellCount - 3) * 7;
+
+        const supportCount = roles.filter(role => role.support && role.troop).length;
+        if (winConditions > 0 && supportCount > 0) score += 5;
+        if (composition.tank > 0 && supportCount > 0) score += 3;
+
+        // Known combos from the current card catalog.
+        if (hasId(24) && composition.air >= 2) score += 8; // Lava Hound + air support
+        if (hasId(23) && hasId(48)) score += 7; // Balloon + Freeze
+        if (hasId(22) && cheapCards >= 2) score += 6; // Hog Rider + fast cycle
+        if (hasId(22) && hasId(54)) score += 4; // Hog Rider + Earthquake
+        if (hasId(40) && average <= 3.8) score += 7; // X-Bow + affordable cycle
+        if (cards.some(card => CARD_ROLE_IDS.heavyTanks.has(card.id)) && supportCount >= 2) score += 5;
+        if (hasId(49) && splashAnswers >= 2) score += 5; // Tornado + splash damage
+        if (hasId(51) && cards.some(card => CARD_ROLE_IDS.cloneSynergy.has(card.id))) score += 6;
+        if (hasId(52) && (hasId(23) || hasId(24))) score += 5; // Rage + air win condition
+
+        if (style) {
+            style.preferredCategories.forEach(category => {
+                score += Math.min(composition[category] || 0, 2) * 2;
             });
         }
 
-        // Sort by priority
-        return baseSlots.sort((a, b) => b.priority - a.priority);
-    }
-
-    // Find best card for a specific slot
-    findBestCardForSlot(slot, availableCards, currentDeck, composition, playStyle) {
-        const candidates = availableCards.filter(card => {
-            // Must match category
-            if (card.category !== slot.category) return false;
-            
-            // Must not be already selected
-            if (currentDeck.find(c => c.id === card.id)) return false;
-            
-            // Must be addable
-            return this.canAddCard(card, composition, currentDeck);
-        });
-
-        if (candidates.length === 0) return null;
-
-        // Score each candidate
-        const scored = candidates.map(card => ({
-            card,
-            score: this.scoreCard(card, currentDeck, composition, playStyle)
-        }));
-
-        // Choose among the strongest candidates to keep repeated generations varied.
-        scored.sort((a, b) => b.score - a.score);
-        const bestScore = scored[0].score;
-        const finalists = scored.filter(item => item.score >= bestScore - 6).slice(0, 4);
-        return finalists[Math.floor(Math.random() * finalists.length)].card;
-    }
-
-    // Score a card based on various factors
-    scoreCard(card, currentDeck, composition, playStyle) {
-        let score = 50; // Base score
-
-        // Elixir efficiency
-        if (card.elixir <= 3) score += 10;
-        if (card.elixir >= 6) score -= 5;
-
-        // Rarity bonus
-        const rarityScores = { common: 5, rare: 10, epic: 15, legendary: 20 };
-        score += rarityScores[card.rarity] || 0;
-
-        // Play style synergy
-        if (playStyle && PLAY_STYLES[playStyle]) {
-            const stylePrefs = PLAY_STYLES[playStyle].preferredCategories;
-            if (stylePrefs.includes(card.category)) {
-                score += 15;
-            }
+        // Judge elixir after the deck has a meaningful shape; keep costly decks possible
+        // when their win condition and support justify the tradeoff.
+        if (cards.length >= 4) score -= Math.abs(average - idealAverage) * (complete ? 9 : 4);
+        if (complete) {
+            if (average < targetRange[0]) score -= (targetRange[0] - average) * 10;
+            if (average > targetRange[1]) score -= (average - targetRange[1]) * 14;
+            if (average < DECK_RULES.minElixirAvg) score -= (DECK_RULES.minElixirAvg - average) * 20;
+            if (average > DECK_RULES.maxElixirAvg) score -= (average - DECK_RULES.maxElixirAvg) * 20;
+            if (winConditions === 0) score -= 38;
+            if (airAnswers < 1) score -= 20;
+            else if (airAnswers < 2) score -= 7;
+            if (splashAnswers === 0) score -= 8;
+            if (spellCount === 0) score -= 18;
+            if (count('troop') < 4) score -= 8;
         }
-
-        // Balance deck elixir
-        const currentAvg = this.calculateAvgElixir(currentDeck);
-        const newAvg = this.calculateAvgElixir([...currentDeck, card]);
-        
-        // Prefer cards that keep average around 3.5
-        const targetRange = playStyle && PLAY_STYLES[playStyle]
-            ? PLAY_STYLES[playStyle].avgElixirRange
-            : [3.0, 4.0];
-        const idealAvg = (targetRange[0] + targetRange[1]) / 2;
-        const currentDiff = Math.abs(currentAvg - idealAvg);
-        const newDiff = Math.abs(newAvg - idealAvg);
-        
-        if (newDiff < currentDiff) score += 8;
-        if (newDiff > currentDiff) score -= 8;
-
-        // Avoid too many of same type
-        const sameType = currentDeck.filter(c => c.type === card.type).length;
-        if (sameType >= 3) score -= 10;
 
         return score;
-    }
-
-    // Determine what category is needed next
-    determineNeededCategory(composition, currentDeck) {
-        const needs = [];
-
-        // Check minimum requirements
-        for (const [category, rules] of Object.entries(DECK_RULES.requiredCategories)) {
-            const current = composition[category] || 0;
-            if (current < rules.min) {
-                needs.push({ category, priority: 10 - current });
-            } else if (current < rules.max) {
-                needs.push({ category, priority: 5 });
-            }
-        }
-
-        // If no specific needs, balance the deck
-        if (needs.length === 0) {
-            const avgElixir = this.calculateAvgElixir(currentDeck);
-            if (avgElixir > 4.0) {
-                needs.push({ category: 'cycle', priority: 8 });
-            } else {
-                needs.push({ category: 'support', priority: 7 });
-            }
-        }
-
-        needs.sort((a, b) => b.priority - a.priority);
-        return needs[0] || { category: 'support', priority: 5 };
     }
 
     // Calculate average elixir cost
@@ -329,32 +290,35 @@ class DeckGenerator {
     // Determine deck archetype
     determineDeckArchetype(cards, composition, playStyle) {
         const avgElixir = this.calculateAvgElixir(cards);
-        
-        // Check for specific archetypes
-        if (avgElixir >= 4.2 && composition.tank >= 2) {
+        const has = id => cards.some(card => card.id === id);
+
+        if (has(40)) return "Cerco com X-Besta";
+        if (has(22) && avgElixir <= 3.8) return "Ciclo de Pressão";
+        if (has(24) && composition.air >= 2) return "Beatdown Aéreo";
+        if (avgElixir >= 4.2 && cards.some(card => CARD_ROLE_IDS.heavyTanks.has(card.id))) {
             return "Beatdown Pesado";
         }
-        
+
         if (avgElixir <= 3.2 && composition.cycle >= 1) {
             return "Ciclo Rápido";
         }
-        
+
         if (composition.defense >= 1 && composition.ranged >= 2) {
             return "Controle Defensivo";
         }
-        
+
         if (composition.air >= 2) {
             return "Ataque Aéreo";
         }
-        
+
         if (playStyle === 'aggressive') {
             return "Pressão Constante";
         }
-        
+
         if (playStyle === 'control') {
             return "Controle Estratégico";
         }
-        
+
         if (composition.support >= 3) {
             return "Suporte Versátil";
         }
@@ -364,19 +328,22 @@ class DeckGenerator {
 
     // Generate detailed explanation
     generateExplanation(cards, composition, category, playStyle) {
-        const tanks = cards.filter(c => c.category === 'tank');
-        const air = cards.filter(c => c.category === 'air');
-        const defenses = cards.filter(c => c.category === 'defense' || c.type === 'building');
+        const winConditions = cards.filter(card => this.getCardRoles(card).winCondition);
+        const airDefenders = cards.filter(card => {
+            const roles = this.getCardRoles(card);
+            return roles.airDefenseUnit || roles.airDefenseSpell;
+        });
+        const pullBuildings = cards.filter(card => this.getCardRoles(card).pullBuilding);
         const spells = cards.filter(c => c.type === 'spell');
-        const support = cards.filter(c => c.category === 'support' || c.category === 'ranged');
+        const support = cards.filter(card => this.getCardRoles(card).support && card.type === 'troop');
 
         const explanation = {
             overview: this.generateOverview(category, playStyle),
-            howToDefend: this.generateDefenseStrategy(defenses, air, spells),
-            howToAttack: this.generateAttackStrategy(tanks, support, spells, category),
-            mainCombos: this.generateCombos(cards, tanks, support),
-            strengths: this.generateStrengths(composition, category),
-            weaknesses: this.generateWeaknesses(composition, category)
+            howToDefend: this.generateDefenseStrategy(pullBuildings, airDefenders, spells),
+            howToAttack: this.generateAttackStrategy(winConditions, support, spells, category),
+            mainCombos: this.generateCombos(cards, winConditions, support),
+            strengths: this.generateStrengths(composition, category, cards),
+            weaknesses: this.generateWeaknesses(composition, category, cards)
         };
 
         return explanation;
@@ -386,6 +353,9 @@ class DeckGenerator {
         const overviews = {
             "Beatdown Pesado": "Este deck foca em construir grandes pushes com tanques resistentes. Defenda no início e crie uma avalanche de tropas no final.",
             "Ciclo Rápido": "Deck de ciclo veloz que mantém pressão constante. Use cartas baratas para ciclar rapidamente e surpreender o oponente.",
+            "Ciclo de Pressão": "Pressione com o Montador de Porcos e use cartas baratas para voltar rapidamente à sua condição de vitória.",
+            "Cerco com X-Besta": "Proteja a X-Besta com respostas defensivas e cartas de ciclo. Procure encaixar a construção quando tiver vantagem de elixir.",
+            "Beatdown Aéreo": "Monte o avanço com o Lava Hound e acrescente tropas aéreas para obrigar o oponente a dividir as respostas.",
             "Controle Defensivo": "Defenda com eficiência e contra-ataque no momento certo. Controle o ritmo da partida.",
             "Ataque Aéreo": "Domine os céus! Use tropas aéreas para evitar defesas terrestres e causar dano direto.",
             "Pressão Constante": "Nunca dê descanso ao oponente. Ataque incessantemente e force erros.",
@@ -397,21 +367,27 @@ class DeckGenerator {
         return overviews[category] || "Deck equilibrado com boas opções de ataque e defesa.";
     }
 
-    generateDefenseStrategy(defenses, air, spells) {
+    generateDefenseStrategy(pullBuildings, airDefenders, spells) {
         let strategy = [];
 
-        if (defenses.length > 0) {
-            strategy.push(`Use ${defenses[0].name} para puxar tropas inimigas e ganhar tempo.`);
+        if (pullBuildings.length > 0) {
+            strategy.push(`Use ${pullBuildings[0].name} para puxar tropas que avancem pelo chão e ganhar tempo.`);
         }
 
-        if (air.length > 0) {
-            strategy.push(`${air[0].name} é essencial contra tropas aéreas inimigas.`);
+        if (airDefenders.length > 0) {
+            const names = airDefenders.slice(0, 2).map(card => card.name).join(' e ');
+            strategy.push(`${names} ajudam a responder a tropas aéreas; preserve pelo menos uma resposta para o ataque principal do oponente.`);
         } else {
-            strategy.push("CUIDADO: Defesa aérea limitada. Use feitiços contra tropas voadoras.");
+            strategy.push("Defesa aérea limitada: evite gastar todas as tropas de longo alcance antes de identificar as ameaças do oponente.");
         }
 
         if (spells.length > 0) {
-            strategy.push(`Use ${spells[0].name} para eliminar enxames e causar dano em área.`);
+            const areaSpell = spells.find(card => this.getCardRoles(card).splash);
+            if (areaSpell) {
+                strategy.push(`Guarde ${areaSpell.name} para remover tropas agrupadas ou apoiar uma defesa importante.`);
+            } else {
+                strategy.push(`Use ${spells[0].name} pelo efeito específico do feitiço; não gaste a carta apenas para ciclar.`);
+            }
         }
 
         strategy.push("Sempre defenda com vantagem de elixir. Nunca gaste demais.");
@@ -419,24 +395,26 @@ class DeckGenerator {
         return strategy;
     }
 
-    generateAttackStrategy(tanks, support, spells, category) {
+    generateAttackStrategy(winConditions, support, spells, category) {
         let strategy = [];
 
-        if (tanks.length > 0) {
-            strategy.push(`Inicie o push com ${tanks[0].name} na frente para absorver dano.`);
-            if (support.length > 0) {
-                strategy.push(`Proteja com ${support[0].name} atrás do tanque.`);
+        if (winConditions.length > 0) {
+            const mainCard = winConditions[0];
+            strategy.push(`Use ${mainCard.name} como condição principal de vitória; tente jogá-la depois de defender ou quando o oponente estiver sem elixir.`);
+            const supportCard = support.find(card => card.id !== mainCard.id);
+            if (supportCard) {
+                strategy.push(`Apoie o avanço com ${supportCard.name}, sem comprometer elixir demais no mesmo push.`);
             }
         } else {
-            strategy.push("Deck sem tanque pesado. Foque em ataques rápidos e distrações.");
+            strategy.push("O catálogo não identifica uma condição de vitória clara neste conjunto; pressione com contra-ataques curtos e evite pushes caros.");
         }
 
-        if (category === "Ciclo Rápido") {
-            strategy.push("Ataque constantemente com cartas baratas. Não deixe o oponente respirar.");
+        if (category === "Ciclo Rápido" || category === "Ciclo de Pressão") {
+            strategy.push("Use cartas baratas para voltar à sua condição de vitória e pressione quando a resposta do oponente estiver fora do ciclo.");
         }
 
         if (spells.length >= 2) {
-            strategy.push("Use feitiços para abrir caminho e finalizar torres com pouca vida.");
+            strategy.push("Use os feitiços para remover a defesa certa ou garantir dano quando a torre estiver ao alcance.");
         }
 
         strategy.push("Aproveite vantagens de elixir para pushes decisivos.");
@@ -444,46 +422,58 @@ class DeckGenerator {
         return strategy;
     }
 
-    generateCombos(cards, tanks, support) {
+    generateCombos(cards, winConditions, support) {
         let combos = [];
 
-        if (tanks.length > 0 && support.length > 0) {
-            combos.push(`${tanks[0].name} + ${support[0].name}: Combo clássico de tanque com suporte.`);
-        }
+        const has = id => cards.some(card => card.id === id);
+        const airSupport = cards.find(card => card.category === 'air' && card.id !== 24);
+        const areaSupport = cards.find(card => this.getCardRoles(card).splash && card.id !== 49);
 
-        // Find spell combos
-        const spells = cards.filter(c => c.type === 'spell');
-        if (spells.length >= 2) {
-            combos.push(`${spells[0].name} + ${spells[1].name}: Controle de área devastador.`);
+        if (has(24) && airSupport) combos.push(`Lava Hound + ${airSupport.name}: monte a pressão aérea atrás do tanque voador.`);
+        if (has(23) && has(48)) combos.push("Balão + Congelamento: use o feitiço apenas quando ele puder abrir uma janela real para o Balão.");
+        if (has(22) && has(54)) combos.push("Montador de Porcos + Terremoto: pressione construções defensivas e acompanhe o ciclo do oponente.");
+        if (has(40)) {
+            const cheap = cards.find(card => card.elixir <= 2.5 && card.id !== 40);
+            if (cheap) combos.push(`X-Besta + ${cheap.name}: use a carta barata para defender enquanto a X-Besta mantém pressão.`);
         }
-
-        // Find air combos
-        const airCards = cards.filter(c => c.category === 'air');
-        if (airCards.length >= 2) {
-            combos.push(`${airCards[0].name} + ${airCards[1].name}: Ataque aéreo coordenado.`);
+        if (has(49) && areaSupport) combos.push(`Tornado + ${areaSupport.name}: agrupe tropas para aproveitar o dano em área.`);
+        if (has(51)) {
+            const cloneTarget = cards.find(card => CARD_ROLE_IDS.cloneSynergy.has(card.id));
+            if (cloneTarget) combos.push(`Clone + ${cloneTarget.name}: procure uma janela segura, pois tropas clonadas são frágeis a dano em área.`);
+        }
+        if (winConditions.length > 0 && support.length > 0 && combos.length < 2) {
+            const supportCard = support.find(card => card.id !== winConditions[0].id);
+            if (supportCard) combos.push(`${winConditions[0].name} + ${supportCard.name}: condição de vitória com suporte para atravessar a defesa.`);
         }
 
         if (combos.length === 0) {
-            combos.push("Experimente diferentes combinações e descubra sinergias!");
+            const spells = cards.filter(card => card.type === 'spell');
+            if (spells.length > 0 && winConditions.length > 0) {
+                combos.push(`Combine ${spells[0].name} com ${winConditions[0].name} quando a defesa inimiga estiver vulnerável.`);
+            } else if (spells.length > 0) {
+                combos.push(`Use ${spells[0].name} para apoiar uma defesa e iniciar um contra-ataque.`);
+            } else {
+                combos.push("Defenda primeiro e transforme as tropas sobreviventes em um contra-ataque.");
+            }
         }
 
         return combos;
     }
 
-    generateStrengths(composition, category) {
+    generateStrengths(composition, category, cards) {
         let strengths = [];
+        const roles = cards.map(card => this.getCardRoles(card));
+        const count = key => roles.filter(role => role[key]).length;
 
-        if (composition.defense >= 1) {
-            strengths.push("Defesa sólida contra pushes terrestres");
+        if (cards.some(card => this.getCardRoles(card).pullBuilding)) {
+            strengths.push("Tem uma construção para ajudar a controlar pushes terrestres");
         }
 
-        if (composition.air >= 2) {
-            strengths.push("Excelente contra decks sem anti-aéreo");
-        }
+        if (count('airDefenseUnit') + count('airDefenseSpell') * 0.5 >= 2) strengths.push("Conta com várias respostas contra tropas aéreas");
+        if (count('splash') >= 1) strengths.push("Tem dano em área para lidar com grupos de tropas");
+        if (count('winCondition') >= 1) strengths.push("Condição de vitória identificada: o plano ofensivo do deck é mais claro");
 
-        if (composition.cycle >= 1) {
-            strengths.push("Ciclo rápido permite respostas ágeis");
-        }
+        if (count('cheapCycle') >= 2) strengths.push("Duas ou mais cartas baratas ajudam a ciclar e responder com agilidade");
 
         if (composition.heavy_spell >= 1) {
             strengths.push("Feitiço pesado para eliminar defesas chave");
@@ -501,26 +491,33 @@ class DeckGenerator {
         return strengths;
     }
 
-    generateWeaknesses(composition, category) {
+    generateWeaknesses(composition, category, cards) {
         let weaknesses = [];
+        const roles = cards.map(card => this.getCardRoles(card));
+        const count = key => roles.filter(role => role[key]).length;
+        const airAnswers = count('airDefenseUnit') + count('airDefenseSpell') * 0.5;
+        const winConditions = count('winCondition');
+        const avgElixir = this.calculateAvgElixir(cards);
+        const airUnits = cards.filter(card => this.getCardRoles(card).airDefenseUnit);
 
-        if (!composition.air || composition.air === 0) {
-            weaknesses.push("Vulnerável a decks aéreos (Balão, Lava Hound)");
+        if (airAnswers < 2) {
+            const keyAirUnit = airUnits[0];
+            weaknesses.push(keyAirUnit
+                ? `Poucas respostas contra ataques aéreos; preserve ${keyAirUnit.name} para as ameaças que também voam.`
+                : "Poucas respostas confiáveis contra ataques aéreos; este deck depende principalmente dos feitiços.");
         }
 
-        if (!composition.defense || composition.defense === 0) {
-            weaknesses.push("Falta construção defensiva para puxar tropas");
+        if (winConditions === 0) {
+            weaknesses.push("O deck não tem uma condição de vitória identificada no catálogo atual.");
         }
 
         if (!composition.heavy_spell || composition.heavy_spell === 0) {
-            weaknesses.push("Dificuldade contra construções defensivas fortes");
+            weaknesses.push("Sem feitiço pesado: pode ser mais difícil remover construções ou tropas de suporte resistentes.");
         }
 
-        if (composition.tank >= 2) {
-            weaknesses.push("Custo alto de elixir pode deixar você vulnerável");
-        }
+        if (avgElixir > 4.2) weaknesses.push("Custo médio alto: evite gastar várias cartas caras na mesma jogada.");
 
-        if (category === "Ciclo Rápido") {
+        if (category === "Ciclo Rápido" && composition.tank === 0) {
             weaknesses.push("Frágil contra beatdown pesado");
         }
 

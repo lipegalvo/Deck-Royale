@@ -5,6 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-11-17
+
+### Alterado
+- O gerador agora compara combinações completas de 8 cartas com busca em feixe, em vez de preencher uma carta por categoria.
+- A pontuação considera condição de vitória, defesa aérea, dano em área, resposta a tanques, ciclo, elixir e estilo escolhido; raridade deixou de ser tratada como força.
+- As explicações de ataque, defesa, sinergias e pontos fracos passaram a refletir as cartas selecionadas.
+- Foram adicionados arquétipos e sinergias explícitas para X-Besta, Montador de Porcos, Lava Hound, Balão, Tornado e Clone.
+
 ## [1.1.0] - 2026-11-17
 
 ### Adicionado
