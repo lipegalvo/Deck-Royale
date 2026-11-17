@@ -1106,6 +1106,106 @@ body {
     font-style: italic;
 }
 
+
+/* Search and filter controls */
+.cards-search-toolbar,
+.trainer-filters {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 0 0 1rem;
+}
+
+.card-filter-input,
+.card-filter-select {
+    min-height: 44px;
+    background: var(--bg-darker);
+    border: 1px solid var(--bg-card-hover);
+    color: var(--text-light);
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font: inherit;
+}
+
+.card-filter-input {
+    width: min(100%, 320px);
+}
+
+.card-filter-select {
+    cursor: pointer;
+}
+
+.card-filter-input:focus,
+.card-filter-select:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.card-rarity {
+    color: var(--text-gray);
+    font-size: 0.7rem;
+    line-height: 1.2;
+}
+
+.cards-grid > .empty-message,
+.trainer-cards-grid > .empty-message {
+    grid-column: 1 / -1;
+}
+
+.card-results-count {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+}
+
+.import-deck-btn {
+    margin: 1rem auto 0;
+}
+
+.import-status {
+    display: block;
+    flex-basis: 100%;
+    min-height: 1.25rem;
+    color: var(--text-gray);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.data-attribution {
+    color: var(--text-gray);
+    font-size: 0.85rem;
+}
+
+.data-attribution a {
+    color: #a5b4fc;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .cards-search-toolbar,
+    .trainer-filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .card-filter-input,
+    .card-filter-select {
+        width: 100%;
+    }
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
     .hero-title {

@@ -1,6 +1,6 @@
 # 🏆 Deck Royale - Gerador Inteligente de Decks
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Status](https://img.shields.io/badge/status-active-success)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -45,7 +45,7 @@ O site é inspirado visualmente no estilo de jogos de batalha:
 ### 1. **Construtor de Deck Inteligente** ⚔️
 
 #### Passo 1: Seleção de Arena
-- Grade visual com todas as 16 arenas do jogo
+- Grade visual com as 32 arenas da Trophy Road e Training Camp
 - Ícones representativos para cada arena
 - Filtragem automática de cartas disponíveis por arena
 
@@ -79,7 +79,7 @@ Botão chamativo "GERAR MEU DECK" que cria:
 #### Ações Pós-Geração
 - 🔄 **Gerar outro deck**: Cria nova combinação
 - 💾 **Salvar deck**: Guarda no perfil do jogador
-- 📤 **Compartilhar**: Compartilha deck via texto
+- 📤 **Compartilhar**: Compartilha por link ou código e permite importação
 
 ### 2. **Dicas por Arena** 💡
 
@@ -89,12 +89,11 @@ Para cada arena, o site fornece:
 - ♟️ **Estratégia Recomendada**: Como jogar nessa arena
 - 👥 **Inimigos Comuns**: Tipos de decks mais encontrados
 
-### 3. **Metas Atuais** 🔥
+### 3. **Decks de exemplo** 🔥
 
-- Lista de **decks META** (mais populares) por arena
-- Visualização de cartas do deck
-- Descrição do estilo de jogo
-- Nível de dificuldade
+- Modelos fixos de decks por arena
+- Visualização das cartas, custo médio e estilo de jogo
+- Os modelos não representam estatísticas de uso em tempo real
 
 ### 4. **Treinador de Erros** 🎓
 
@@ -223,15 +222,15 @@ Total: ~90KB de código (sem assets externos)
 
 #### `js/data.js`
 Contém todos os dados estáticos:
-- **ARENAS**: Array com 16 arenas
-- **CARDS**: Array com 54+ cartas
+- **ARENAS**: Array com Training Camp e as 32 arenas da Trophy Road
+- **CARDS**: Array com 60 cartas cadastradas (catálogo parcial)
   - Tropas (30+)
   - Construções (10+)
   - Feitiços (14+)
 - **PLAY_STYLES**: 5 estilos de jogo
 - **DECK_RULES**: Regras de composição
 - **ARENA_TIPS**: Dicas detalhadas para cada arena
-- **META_DECKS**: Templates de decks populares
+- **META_DECKS**: Modelos fixos de decks (sem estatísticas ao vivo)
 
 #### `js/deckGenerator.js`
 Engine principal do sistema:
@@ -259,7 +258,7 @@ Gerenciador de interface:
   - `saveDeck()`: Salvar no localStorage
   - `shareDeck()`: Compartilhar deck
   - `showArenaTips()`: Exibir dicas
-  - `showMetaDecks()`: Exibir decks meta
+  - `showMetaDecks()`: Exibir modelos de decks
   - `initTrainer()`: Inicializar treinador
   - `analyzeDeck()`: Analisar deck do usuário
   - `loadProfile()`: Carregar perfil
@@ -291,10 +290,10 @@ Ponto de entrada:
 2. Selecione a arena desejada
 3. Leia as dicas específicas
 
-#### Conferir Decks Meta
-1. Clique em "Metas Atuais"
+#### Conferir Decks de exemplo
+1. Clique em "Decks de exemplo"
 2. Selecione a arena
-3. Veja decks populares e suas descrições
+3. Veja os modelos disponíveis e suas descrições
 
 #### Analisar Seu Próprio Deck
 1. Clique em "Treinador de Erros"
@@ -519,7 +518,7 @@ if (muitas_do_mesmo_tipo) score -= 10
 1. ✅ Implementar geração de imagem do deck (Canvas API)
 2. ✅ Adicionar mais cartas ao banco de dados (cartas recentes)
 3. ✅ Melhorar algoritmo de pontuação de cartas
-4. ✅ Adicionar mais decks META por arena
+4. ✅ Adicionar mais modelos de deck por arena
 
 ### Médio Prazo (1-2 meses)
 1. 🔄 Criar sistema de favoritos com tags
@@ -623,7 +622,7 @@ Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalh
 ## 📞 Contato
 
 - **Projeto**: Deck Royale
-- **Versão**: 1.0.0
+- **Versão**: 1.1.0
 - **Status**: Ativo e em desenvolvimento
 - **Última Atualização**: 2026-02-04
 
@@ -647,7 +646,7 @@ Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalh
 |-----------|-----------|------------|
 | `#builder` | Construtor de Deck | Arena, Estilo, Cartas Favoritas |
 | `#tips` | Dicas por Arena | Arena selecionada |
-| `#meta` | Decks Meta Atuais | Arena selecionada |
+| `#meta` | Decks de exemplo | Arena selecionada |
 | `#trainer` | Treinador de Erros | Deck montado pelo usuário |
 | `#profile` | Perfil do Jogador | Decks salvos no localStorage |
 

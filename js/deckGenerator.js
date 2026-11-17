@@ -97,19 +97,22 @@ class DeckGenerator {
             }
         }
 
-        // Step 4: Validate and optimize deck
-        if (selectedCards.length < 8) {
-            // Fallback: complete deck with any available cards
-            const remaining = availableCards.filter(card => 
-                !selectedCards.find(sc => sc.id === card.id)
+        // Step 4: Complete the deck without breaking category limits.
+        while (selectedCards.length < DECK_RULES.deckSize) {
+            const card = availableCards.find(candidate =>
+                !selectedCards.some(selected => selected.id === candidate.id) &&
+                (deckComposition[candidate.category] || 0) <
+                    (DECK_RULES.requiredCategories[candidate.category]?.max || 3)
             );
-            while (selectedCards.length < 8 && remaining.length > 0) {
-                const card = remaining.shift();
-                selectedCards.push(card);
-                deckComposition[card.category]++;
-            }
+            if (!card) break;
+
+            selectedCards.push(card);
+            deckComposition[card.category]++;
         }
 
+        if (selectedCards.length !== DECK_RULES.deckSize) {
+            throw new Error('Não foi possível montar um deck completo com as regras atuais.');
+        }
         // Calculate deck statistics
         const avgElixir = this.calculateAvgElixir(selectedCards);
         const deckCategory = this.determineDeckArchetype(selectedCards, deckComposition, playStyle);
@@ -125,6 +128,39 @@ class DeckGenerator {
             composition: deckComposition
         };
 
+        return this.generatedDeck;
+    }
+
+    // Rebuild a shared deck from stable card IDs.
+    createDeckFromCardIds(cardIds, playStyle = null) {
+        if (!Array.isArray(cardIds) || cardIds.length !== DECK_RULES.deckSize || new Set(cardIds).size !== DECK_RULES.deckSize) {
+            throw new Error('O deck precisa ter 8 cartas diferentes.');
+        }
+
+        const cards = cardIds.map(id => CARDS.find(card => card.id === id));
+        if (cards.some(card => !card)) {
+            throw new Error('O link contém uma carta que não está nesta versão do catálogo.');
+        }
+
+        const composition = {
+            tank: 0, air: 0, defense: 0, light_spell: 0,
+            heavy_spell: 0, support: 0, cycle: 0, ranged: 0
+        };
+        cards.forEach(card => {
+            if (Object.prototype.hasOwnProperty.call(composition, card.category)) {
+                composition[card.category]++;
+            }
+        });
+
+        const avgElixir = this.calculateAvgElixir(cards);
+        const category = this.determineDeckArchetype(cards, composition, playStyle);
+        this.generatedDeck = {
+            cards,
+            avgElixir,
+            category,
+            explanation: this.generateExplanation(cards, composition, category, playStyle),
+            composition
+        };
         return this.generatedDeck;
     }
 
@@ -161,7 +197,8 @@ class DeckGenerator {
             { category: 'light_spell', priority: 10 },
             { category: 'heavy_spell', priority: 6 },
             { category: 'support', priority: 8 },
-            { category: 'ranged', priority: 8 }
+            { category: 'ranged', priority: 8 },
+            { category: 'cycle', priority: 7 }
         ];
 
         // Adjust priorities based on play style
@@ -199,9 +236,11 @@ class DeckGenerator {
             score: this.scoreCard(card, currentDeck, composition, playStyle)
         }));
 
-        // Sort by score and return best
+        // Choose among the strongest candidates to keep repeated generations varied.
         scored.sort((a, b) => b.score - a.score);
-        return scored[0].card;
+        const bestScore = scored[0].score;
+        const finalists = scored.filter(item => item.score >= bestScore - 6).slice(0, 4);
+        return finalists[Math.floor(Math.random() * finalists.length)].card;
     }
 
     // Score a card based on various factors
@@ -229,7 +268,10 @@ class DeckGenerator {
         const newAvg = this.calculateAvgElixir([...currentDeck, card]);
         
         // Prefer cards that keep average around 3.5
-        const idealAvg = 3.5;
+        const targetRange = playStyle && PLAY_STYLES[playStyle]
+            ? PLAY_STYLES[playStyle].avgElixirRange
+            : [3.0, 4.0];
+        const idealAvg = (targetRange[0] + targetRange[1]) / 2;
         const currentDiff = Math.abs(currentAvg - idealAvg);
         const newDiff = Math.abs(newAvg - idealAvg);
         
@@ -274,7 +316,13 @@ class DeckGenerator {
     // Calculate average elixir cost
     calculateAvgElixir(cards) {
         if (cards.length === 0) return 0;
-        const total = cards.reduce((sum, card) => sum + card.elixir, 0);
+        const total = cards.reduce((sum, card) => {
+            const options = card.elixirOptions;
+            const cost = Array.isArray(options) && options.length
+                ? options.reduce((optionSum, value) => optionSum + value, 0) / options.length
+                : card.elixir;
+            return sum + cost;
+        }, 0);
         return Math.round((total / cards.length) * 10) / 10;
     }
 
@@ -317,7 +365,7 @@ class DeckGenerator {
     // Generate detailed explanation
     generateExplanation(cards, composition, category, playStyle) {
         const tanks = cards.filter(c => c.category === 'tank');
-        const air = cards.filter(c => c.category === 'air' || c.type === 'troop' && c.icon.includes('🦇') || c.icon.includes('🎈') || c.icon.includes('🌋'));
+        const air = cards.filter(c => c.category === 'air');
         const defenses = cards.filter(c => c.category === 'defense' || c.type === 'building');
         const spells = cards.filter(c => c.type === 'spell');
         const support = cards.filter(c => c.category === 'support' || c.category === 'ranged');

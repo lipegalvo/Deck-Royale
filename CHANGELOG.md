@@ -5,7 +5,21 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
-## [Não Lançado]
+## [1.1.0] - 2026-11-17
+
+### Adicionado
+- Seis cartas recentes, com custos/raridades e fontes consultáveis no catálogo.
+- Busca e filtros por tipo/custo nas cartas favoritas e por tipo/raridade no treinador.
+- Compartilhamento de decks por link, código DR1 e importação com validação de 8 cartas.
+- Arenas 16–32 e limites atuais de troféus até 14.000.
+- Data de revisão e fontes na página.
+
+### Alterado
+- A seção “Metas Atuais” passou a “Decks de exemplo” e esclarece que não usa estatísticas ao vivo.
+- A estimativa de elixir considera os custos alternativos da Spirit Empress.
+
+### Corrigido
+- Catálogo de arenas e nomes que estavam desatualizados.
 
 ### Planejado
 - Sistema de geração de imagem do deck (Canvas API)

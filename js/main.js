@@ -20,29 +20,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Add fade-in animation to cards when scrolling
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
+    // Add fade-in animation when the browser supports scroll observation.
+    if ('IntersectionObserver' in window) {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.step, .tip-box, .meta-deck-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(el);
         });
-    }, observerOptions);
-
-    // Observe all animated elements
-    document.querySelectorAll('.step, .tip-box, .meta-deck-card').forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-        observer.observe(el);
-    });
-
+    }
     // Add keyboard shortcuts
     document.addEventListener('keydown', (e) => {
         // Ctrl/Cmd + G = Generate Deck
@@ -58,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Log welcome message
     console.log('%c🏆 Deck Royale 🏆', 'font-size: 20px; font-weight: bold; color: #fbbf24;');
     console.log('%cGerador Inteligente de Decks para Clash Royale', 'font-size: 14px; color: #8b5cf6;');
-    console.log('%cVersão 1.0.0', 'font-size: 12px; color: #94a3b8;');
+    console.log('%cVersão 1.1.0', 'font-size: 12px; color: #94a3b8;');
 });
 
 // Service Worker registration (for PWA - Progressive Web App)

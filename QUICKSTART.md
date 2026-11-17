@@ -47,11 +47,11 @@ http://localhost:8000
    - ♟️ Estratégia
    - 👥 Inimigos comuns
 
-### 4️⃣ Conferir Decks Meta
+### 4️⃣ Conferir Decks de exemplo
 
-1. Clique em **"Metas Atuais"**
+1. Clique em **"Decks de exemplo"**
 2. Escolha a arena
-3. Veja os decks mais populares
+3. Veja os modelos cadastrados; esta seção não consulta dados de uso ao vivo
 
 ### 5️⃣ Analisar Seu Próprio Deck
 
@@ -89,7 +89,7 @@ http://localhost:8000
 - ✅ Experimente diferentes **estilos de jogo**
 - ✅ Salve múltiplos decks para **diferentes situações**
 - ✅ Use o **Treinador de Erros** para refinar seus decks
-- ✅ Estude os **decks meta** da sua arena
+- ✅ Confira os **modelos de deck** da sua arena (sem dados ao vivo)
 
 ### Para Avançados (Arena 11+)
 
@@ -120,11 +120,11 @@ Sim! Depois de carregar uma vez, você pode usar offline. (Obs: funcionalidades 
 
 ### As cartas são atualizadas?
 
-A versão atual contém 54+ cartas. Atualizações futuras adicionarão novas cartas conforme o jogo evolui.
+A versão 1.1.0 contém 60 cartas cadastradas e cobre as 32 arenas da Trophy Road. O catálogo de cartas ainda é parcial.
 
 ### Posso compartilhar meus decks?
 
-**Sim!** Use o botão "Compartilhar" para copiar o deck como texto ou compartilhar em redes sociais.
+**Sim!** O botão "Compartilhar" oferece um link e um código DR1. Para carregar um deck, escolha "Importar deck por link ou código" e cole um deles.
 
 ---
 
@@ -137,7 +137,7 @@ A versão atual contém 54+ cartas. Atualizações futuras adicionarão novas ca
 
 ### Dia 2: Análise
 - ✅ Use o Treinador de Erros com seu deck atual
-- ✅ Compare com decks meta
+- ✅ Compare com os modelos cadastrados
 - ✅ Identifique pontos fracos
 
 ### Dia 3: Otimização
@@ -249,5 +249,5 @@ Encontrou um bug ou tem uma sugestão?
 
 ---
 
-**Deck Royale** - Versão 1.0.0  
+**Deck Royale** - Versão 1.1.0
 **Última Atualização**: 2026-02-04

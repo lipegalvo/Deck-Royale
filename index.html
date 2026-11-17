@@ -12,15 +12,15 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Deck Royale - Gerador Inteligente de Decks">
     <meta property="og:description" content="Crie decks estratégicos personalizados para Clash Royale com inteligência artificial">
-  
     
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Deck Royale - Gerador Inteligente de Decks">
     <meta name="twitter:description" content="Crie decks estratégicos personalizados para Clash Royale">
     
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="./images/deck-royale-icon.svg" type="image/svg+xml">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -39,7 +39,7 @@
                 <i class="fas fa-crown"></i>
                 <span>Deck Royale</span>
             </div>
-            <nav class="nav">
+            <nav class="nav" id="primaryNavigation">
                 <button class="nav-btn active" data-section="builder">
                     <i class="fas fa-hammer"></i> Montar Deck
                 </button>
@@ -47,7 +47,7 @@
                     <i class="fas fa-lightbulb"></i> Dicas por Arena
                 </button>
                 <button class="nav-btn" data-section="meta">
-                    <i class="fas fa-fire"></i> Metas Atuais
+                    <i class="fas fa-layer-group"></i> Decks de exemplo
                 </button>
                 <button class="nav-btn" data-section="trainer">
                     <i class="fas fa-graduation-cap"></i> Treinador de Erros
@@ -56,7 +56,7 @@
                     <i class="fas fa-user"></i> Perfil
                 </button>
             </nav>
-            <button class="mobile-menu-btn">
+            <button class="mobile-menu-btn" type="button" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="primaryNavigation">
                 <i class="fas fa-bars"></i>
             </button>
         </div>
@@ -132,11 +132,24 @@
                             <h3>Cartas Favoritas (Opcional)</h3>
                             <p class="step-description">Selecione até 4 cartas que você gosta de usar</p>
                         </div>
-                        <div class="cards-filter">
+                        <div class="cards-filter" role="group" aria-label="Filtrar cartas por tipo">
                             <button class="filter-btn active" data-filter="all">Todas</button>
                             <button class="filter-btn" data-filter="troop">Tropas</button>
                             <button class="filter-btn" data-filter="building">Construções</button>
                             <button class="filter-btn" data-filter="spell">Feitiços</button>
+                        </div>
+                        <div class="cards-search-toolbar">
+                            <label class="sr-only" for="cardsSearchInput">Buscar carta favorita</label>
+                            <input class="card-filter-input" type="search" id="cardsSearchInput" placeholder="Buscar carta pelo nome…" autocomplete="off">
+                            <label class="sr-only" for="cardsElixirFilter">Filtrar por custo de elixir</label>
+                            <select class="card-filter-select" id="cardsElixirFilter">
+                                <option value="all">Qualquer custo</option>
+                                <option value="2">Até 2 de elixir</option>
+                                <option value="3">3 de elixir</option>
+                                <option value="4">4 de elixir</option>
+                                <option value="5">5 ou mais</option>
+                            </select>
+                            <span class="card-results-count" id="cardsResultsCount" aria-live="polite"></span>
                         </div>
                         <div class="cards-grid" id="cardsGrid">
                             <!-- Cards will be populated by JavaScript -->
@@ -149,6 +162,10 @@
                             <i class="fas fa-magic"></i>
                             <span>GERAR MEU DECK</span>
                         </button>
+                        <button class="action-btn secondary import-deck-btn" id="importDeckBtn" type="button">
+                            <i class="fas fa-file-import"></i> Importar deck por link ou código
+                        </button>
+                        <span id="deckImportStatus" class="import-status" role="status" aria-live="polite"></span>
                     </div>
                 </div>
 
@@ -208,8 +225,8 @@
             <!-- Meta Section -->
             <section id="meta" class="content-section">
                 <div class="section-header">
-                    <h2><i class="fas fa-fire"></i> Metas Atuais</h2>
-                    <p>Decks populares e dominantes em cada arena</p>
+                    <h2><i class="fas fa-layer-group"></i> Decks de exemplo</h2>
+                    <p>Modelos fixos do projeto; não são estatísticas de meta em tempo real.</p>
                 </div>
                 <div class="meta-arena-selector">
                     <select id="metaArenaSelect" class="arena-select">
@@ -239,6 +256,27 @@
                             <div class="empty-slot">+</div>
                             <div class="empty-slot">+</div>
                             <div class="empty-slot">+</div>
+                        </div>
+                        <div class="trainer-filters">
+                            <label class="sr-only" for="trainerSearchInput">Buscar carta para análise</label>
+                            <input class="card-filter-input" type="search" id="trainerSearchInput" placeholder="Buscar carta pelo nome…" autocomplete="off">
+                            <label class="sr-only" for="trainerTypeFilter">Filtrar cartas por tipo</label>
+                            <select class="card-filter-select" id="trainerTypeFilter">
+                                <option value="all">Todos os tipos</option>
+                                <option value="troop">Tropas</option>
+                                <option value="building">Construções</option>
+                                <option value="spell">Feitiços</option>
+                            </select>
+                            <label class="sr-only" for="trainerRarityFilter">Filtrar cartas por raridade</label>
+                            <select class="card-filter-select" id="trainerRarityFilter">
+                                <option value="all">Todas as raridades</option>
+                                <option value="common">Comum</option>
+                                <option value="rare">Rara</option>
+                                <option value="epic">Épica</option>
+                                <option value="legendary">Lendária</option>
+                                <option value="champion">Campeão</option>
+                            </select>
+                            <span class="card-results-count" id="trainerResultsCount" aria-live="polite"></span>
                         </div>
                         <div class="trainer-cards-grid" id="trainerCardsGrid">
                             <!-- All cards available for selection -->
@@ -286,15 +324,15 @@
     <footer class="footer">
         <div class="container">
             <p>&copy; 2026 Deck Royale - Gerador Inteligente de Decks</p>
-            <p class="disclaimer">Este site é uma ferramenta independente e não é oficialmente afiliado ao Clash Royale</p>
+            <p class="data-attribution">Cartas recentes e arenas revisadas em <time id="gameDataUpdatedAt" datetime="2026-11-17">17/11/2026</time>. Fontes: <a href="https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" target="_blank" rel="noopener noreferrer">Supercell — Minion Giant</a>, <a href="https://support.clashroyale.com/hc/en-us/articles/52628613095835-What-s-New-July-2026" target="_blank" rel="noopener noreferrer">Supercell — Ronin</a>, <a href="https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/" target="_blank" rel="noopener noreferrer">Supercell — arenas 29–32</a> e <a href="https://royaleapi.com/blog/2026-q1-update-march-2026?lang=en" target="_blank" rel="noopener noreferrer">RoyaleAPI — nomes das arenas e troféus</a>.</p>
+            <p class="disclaimer">Ferramenta independente, sem integração com estatísticas de partidas em tempo real e sem afiliação oficial com Clash Royale.</p>
         </div>
     </footer>
 
- <!-- Scripts -->
-<script src="js/data.js"></script>
-<script src="js/deckGenerator.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/main.js"></script>
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/deckGenerator.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>
-

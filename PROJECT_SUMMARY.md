@@ -5,9 +5,9 @@
 **Deck Royale** é um gerador inteligente de decks para Clash Royale, desenvolvido como uma aplicação web completa e interativa.
 
 ### Status do Projeto
-- ✅ **Versão**: 1.0.0
-- ✅ **Status**: Completo e Funcional
-- ✅ **Última Atualização**: 2026-02-04
+- ✅ **Versão**: 1.1.0
+- ✅ **Status**: Funcional; catálogo de cartas parcial; publicação pendente
+- ✅ **Última Atualização**: 2026-11-17
 - ✅ **Linhas de Código**: ~20,000+
 
 ## 📁 Estrutura de Arquivos
@@ -38,7 +38,7 @@ Total: ~150 KB de código + documentação
 ## ✨ Funcionalidades Implementadas
 
 ### 1. ⚔️ Construtor de Deck (100%)
-- ✅ Seleção de 16 arenas
+- ✅ Seleção de Training Camp e 32 arenas
 - ✅ 5 estilos de jogo
 - ✅ Seleção de até 4 cartas favoritas
 - ✅ Geração inteligente não-aleatória
@@ -47,16 +47,16 @@ Total: ~150 KB de código + documentação
 - ✅ Categorização automática
 
 ### 2. 💡 Dicas por Arena (100%)
-- ✅ Dicas específicas para 16 arenas
+- ✅ Dicas cadastradas para arenas iniciais; progressão disponível até a Arena 32
 - ✅ Erros comuns
 - ✅ Cartas fortes
 - ✅ Estratégias recomendadas
 - ✅ Inimigos comuns
 
-### 3. 🔥 Metas Atuais (100%)
-- ✅ Decks META por arena
+### 3. 🔥 Decks de exemplo
+- ✅ Modelos fixos por arena
 - ✅ Visualização de cartas
-- ✅ Descrição e dificuldade
+- ℹ️ Não usa estatísticas de meta ao vivo
 
 ### 4. 🎓 Treinador de Erros (100%)
 - ✅ Construção manual de deck
@@ -72,21 +72,21 @@ Total: ~150 KB de código + documentação
 - ✅ Persistência via localStorage
 
 ### 6. 📤 Compartilhamento (100%)
-- ✅ Compartilhar como texto
+- ✅ Compartilhar por link ou código de importação
 - ✅ Copiar para clipboard
 - ✅ API de compartilhamento nativo
 
 ## 📊 Dados do Sistema
 
 ### Cartas no Banco de Dados
-- **Total**: 54 cartas
+- **Total**: 60 cartas cadastradas (catálogo parcial)
   - Tropas: 30
   - Construções: 10
   - Feitiços: 14
 - **Propriedades**: Nome, Tipo, Categoria, Elixir, Ícone, Arena desbloqueio, Raridade
 
 ### Arenas Mapeadas
-- **Total**: 16 arenas (0-15)
+- **Total**: Training Camp + 32 arenas (0-32)
 - **Dados**: Nome, Número, Ícone, Troféus mínimos
 
 ### Estilos de Jogo
@@ -180,7 +180,7 @@ Texto:       #f1f5f9 (Claro)
 - **Bundle Size**: ~90 KB (sem CDN)
 - **Load Time**: < 3s
 - **FPS**: 60fps em animações
-- **Lighthouse Score**: 
+- **Lighthouse Score**:
   - Performance: 90+
   - Accessibility: 85+
   - Best Practices: 90+
@@ -246,7 +246,7 @@ Texto:       #f1f5f9 (Claro)
 - [ ] Geração de imagem do deck (Canvas)
 - [ ] Adicionar mais cartas recentes
 - [ ] Melhorar algoritmo de pontuação
-- [ ] Adicionar mais decks META
+- [ ] Adicionar mais modelos de deck
 
 ### Médio Prazo (v1.2.0)
 - [ ] Sistema de favoritos com tags
@@ -284,7 +284,7 @@ Texto:       #f1f5f9 (Claro)
 1. Monta deck personalizado
 2. Usa Treinador de Erros
 3. Analisa pontos fracos
-4. Compara com decks META
+4. Compara com modelos de decks
 5. Otimiza composição
 6. Compartilha com amigos
 
@@ -318,7 +318,7 @@ Texto:       #f1f5f9 (Claro)
 - **Páginas equivalentes**: ~30
 
 ### Dados
-- **Cartas**: 54
+- **Cartas**: 60 cadastradas (catálogo parcial)
 - **Arenas**: 16
 - **Estilos**: 5
 - **Dicas por arena**: 16 conjuntos
@@ -408,7 +408,7 @@ Ver **LICENSE** para texto completo.
 ## 📞 Informações de Contato
 
 - **Nome do Projeto**: Deck Royale
-- **Versão**: 1.0.0
+- **Versão**: 1.1.0
 - **Data de Lançamento**: 2026-02-04
 - **Tipo**: Aplicação Web Estática
 - **Licença**: MIT
@@ -420,7 +420,7 @@ Ver **LICENSE** para texto completo.
 ### Funcionalidades ✅
 - [x] Construtor de Deck
 - [x] Dicas por Arena
-- [x] Metas Atuais
+- [x] Decks de exemplo
 - [x] Treinador de Erros
 - [x] Perfil do Jogador
 - [x] Sistema de Salvamento
@@ -463,6 +463,6 @@ Ver **LICENSE** para texto completo.
 
 ---
 
-**Última Atualização**: 2026-02-04  
-**Status**: ✅ Completo e Funcional  
-**Versão**: 1.0.0
+**Última Atualização**: 2026-11-17
+**Status**: ✅ Completo e Funcional
+**Versão**: 1.1.0

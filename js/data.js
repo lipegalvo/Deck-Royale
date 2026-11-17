@@ -1,21 +1,42 @@
+// Cartas recentes e arenas revisadas em 17/11/2026; o catálogo de cartas segue parcial.
+const GAME_DATA_UPDATED_AT = "2026-11-17";
+const GAME_DATA_SOURCE = "Supercell News & Support; arenas 2026 cross-checked with RoyaleAPI";
+
 // ===== ARENAS DATA =====
 const ARENAS = [
-    { id: 1, name: "Arena de Treinamento", number: 0, icon: "🎯", minTrophies: 0 },
-    { id: 2, name: "Goblândia", number: 1, icon: "🏕️", minTrophies: 0 },
-    { id: 3, name: "Osso", number: 2, icon: "💀", minTrophies: 300 },
-    { id: 4, name: "Bárbara", number: 3, icon: "⚔️", minTrophies: 600 },
-    { id: 5, name: "P.E.K.K.A", number: 4, icon: "🤖", minTrophies: 1000 },
-    { id: 6, name: "Feitiço", number: 5, icon: "✨", minTrophies: 1300 },
-    { id: 7, name: "Construtora", number: 6, icon: "🏗️", minTrophies: 1600 },
-    { id: 8, name: "Real", number: 7, icon: "👑", minTrophies: 2000 },
-    { id: 9, name: "Gelo Congelante", number: 8, icon: "❄️", minTrophies: 2300 },
-    { id: 10, name: "Selva", number: 9, icon: "🌴", minTrophies: 2600 },
+    { id: 1, name: "Training Camp", number: 0, icon: "🎯", minTrophies: 0 },
+    { id: 2, name: "Goblin Stadium", number: 1, icon: "🏕️", minTrophies: 0 },
+    { id: 3, name: "Bone Pit", number: 2, icon: "💀", minTrophies: 300 },
+    { id: 4, name: "Barbarian Bowl", number: 3, icon: "⚔️", minTrophies: 600 },
+    { id: 5, name: "Spell Valley", number: 4, icon: "✨", minTrophies: 1000 },
+    { id: 6, name: "Builder's Workshop", number: 5, icon: "🏗️", minTrophies: 1300 },
+    { id: 7, name: "P.E.K.K.A's Playhouse", number: 6, icon: "🤖", minTrophies: 1600 },
+    { id: 8, name: "Royal Arena", number: 7, icon: "👑", minTrophies: 2000 },
+    { id: 9, name: "Frozen Peak", number: 8, icon: "❄️", minTrophies: 2300 },
+    { id: 10, name: "Jungle Arena", number: 9, icon: "🌴", minTrophies: 2600 },
     { id: 11, name: "Hog Mountain", number: 10, icon: "🐗", minTrophies: 3000 },
-    { id: 12, name: "Eletrovale", number: 11, icon: "⚡", minTrophies: 3400 },
-    { id: 13, name: "Pico Lendário", number: 12, icon: "🏔️", minTrophies: 3800 },
-    { id: 14, name: "Pico Titânico", number: 13, icon: "⛰️", minTrophies: 4200 },
-    { id: 15, name: "Maestria", number: 14, icon: "🏆", minTrophies: 4600 },
-    { id: 16, name: "Campeão", number: 15, icon: "👑", minTrophies: 5000 }
+    { id: 12, name: "Electro Valley", number: 11, icon: "⚡", minTrophies: 3400 },
+    { id: 13, name: "Spooky Town", number: 12, icon: "🎃", minTrophies: 3800 },
+    { id: 14, name: "Rascal's Hideout", number: 13, icon: "🦝", minTrophies: 4200 },
+    { id: 15, name: "Serenity Peak", number: 14, icon: "🏔️", minTrophies: 4600 },
+    { id: 16, name: "Miner's Mine", number: 15, icon: "⛏️", minTrophies: 5000 },
+    { id: 17, name: "Executioner's Kitchen", number: 16, icon: "🪓", minTrophies: 5500 },
+    { id: 18, name: "Royal Crypt", number: 17, icon: "⚰️", minTrophies: 6000 },
+    { id: 19, name: "Silent Sanctuary", number: 18, icon: "🕯️", minTrophies: 6500 },
+    { id: 20, name: "Dragon Spa", number: 19, icon: "🐉", minTrophies: 7000 },
+    { id: 21, name: "Boot Camp", number: 20, icon: "🎖️", minTrophies: 7500 },
+    { id: 22, name: "Clash Fest", number: 21, icon: "🎉", minTrophies: 8000 },
+    { id: 23, name: "PANCAKES!", number: 22, icon: "🥞", minTrophies: 8500 },
+    { id: 24, name: "Valkalla", number: 23, icon: "🛡️", minTrophies: 9000 },
+    { id: 25, name: "Legendary Arena", number: 24, icon: "🏆", minTrophies: 9500 },
+    { id: 26, name: "Lumberlove Cabin", number: 25, icon: "🪵", minTrophies: 10000 },
+    { id: 27, name: "Royal Road", number: 26, icon: "🛣️", minTrophies: 10500 },
+    { id: 28, name: "Musketeer Street", number: 27, icon: "🔫", minTrophies: 11000 },
+    { id: 29, name: "Summit of Heroes", number: 28, icon: "🗻", minTrophies: 11500 },
+    { id: 30, name: "Magic Academy", number: 29, icon: "🪄", minTrophies: 12000 },
+    { id: 31, name: "Ultimate Clash Pit", number: 30, icon: "💥", minTrophies: 12500 },
+    { id: 32, name: "Little Prince's Tavern", number: 31, icon: "🍻", minTrophies: 13000 },
+    { id: 33, name: "Spirit Square", number: 32, icon: "👻", minTrophies: 13500 }
 ];
 
 // ===== CARDS DATABASE =====
@@ -78,7 +99,15 @@ const CARDS = [
     { id: 51, name: "Clone", type: "spell", category: "light_spell", elixir: 3, icon: "👥", unlockedArena: 8, rarity: "epic" },
     { id: 52, name: "Fúria", type: "spell", category: "light_spell", elixir: 2, icon: "😡", unlockedArena: 6, rarity: "epic" },
     { id: 53, name: "Bola de Neve", type: "spell", category: "light_spell", elixir: 2, icon: "⛄", unlockedArena: 8, rarity: "common" },
-    { id: 54, name: "Terremoto", type: "spell", category: "heavy_spell", elixir: 3, icon: "🌋", unlockedArena: 6, rarity: "rare" }
+    { id: 54, name: "Terremoto", type: "spell", category: "heavy_spell", elixir: 3, icon: "🌋", unlockedArena: 6, rarity: "rare" },
+
+    // Cartas recentes adicionadas com fontes oficiais e arenas de desbloqueio atuais; o catálogo ainda é parcial.
+    { id: 55, name: "Berserker", aliases: ["Berserker"], type: "troop", category: "cycle", elixir: 2, icon: "🪓", unlockedArena: 9, rarity: "rare", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/february-events-challenges-2/" },
+    { id: 56, name: "Rune Giant", aliases: ["Gigante Rúnica", "Gigante Rúnico"], type: "troop", category: "tank", elixir: 4, icon: "🔮", unlockedArena: 9, rarity: "epic", source: "https://www.youtube.com/watch?v=DPPcV0-0QWs" },
+    { id: 57, name: "Spirit Empress", aliases: ["Imperatriz Espiritual", "Emperatriz Espiritual"], type: "troop", category: "air", elixir: 4.5, elixirOptions: [3, 6], elixirLabel: "3/6", icon: "👸", unlockedArena: 15, rarity: "legendary", description: "Forma terrestre custa 3; forma aérea custa 6. A média do deck estima 4,5 para esta carta.", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/" },
+    { id: 58, name: "Vines", aliases: ["Trepadeiras"], type: "spell", category: "light_spell", elixir: 3, icon: "🌿", unlockedArena: 8, rarity: "epic", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-back-to-drool/" },
+    { id: 59, name: "Ronin", type: "troop", category: "support", elixir: 5, icon: "🥷", unlockedArena: 14, rarity: "legendary", source: "https://support.clashroyale.com/hc/en-us/articles/52628613095835-What-s-New-July-2026" },
+    { id: 60, name: "Minion Giant", aliases: ["Gigante Servo", "Gigante dos Servos"], type: "troop", category: "air", elixir: 4, icon: "🪽", unlockedArena: 5, rarity: "rare", source: "https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" }
 ];
 
 // ===== PLAY STYLES =====
@@ -343,11 +372,6 @@ const META_DECKS = {
 };
 
 // Export all data
-// Torna os dados globais para o navegador
-window.ARENAS = ARENAS;
-window.CARDS = CARDS;
-window.PLAY_STYLES = PLAY_STYLES;
-window.DECK_RULES = DECK_RULES;
-window.ARENA_TIPS = ARENA_TIPS;
-window.META_DECKS = META_DECKS;
-
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { ARENAS, CARDS, PLAY_STYLES, DECK_RULES, ARENA_TIPS, META_DECKS, GAME_DATA_UPDATED_AT, GAME_DATA_SOURCE };
+}
