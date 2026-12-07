@@ -1,5 +1,5 @@
-// Cartas recentes e arenas revisadas em 17/11/2026; o catálogo de cartas segue parcial.
-const GAME_DATA_UPDATED_AT = "2026-11-17";
+// Cartas recentes e arenas revisadas em 07/12/2026; o catálogo de cartas segue parcial.
+const GAME_DATA_UPDATED_AT = "2026-12-07";
 const GAME_DATA_SOURCE = "Supercell News & Support; arenas 2026 cross-checked with RoyaleAPI";
 
 // ===== ARENAS DATA =====
@@ -47,31 +47,31 @@ const CARDS = [
     { id: 3, name: "Gigante", type: "troop", category: "tank", elixir: 5, icon: "💪", unlockedArena: 0, rarity: "rare" },
     { id: 4, name: "Goblins", type: "troop", category: "cycle", elixir: 2, icon: "👺", unlockedArena: 1, rarity: "common" },
     { id: 5, name: "Mini P.E.K.K.A", type: "troop", category: "support", elixir: 4, icon: "⚔️", unlockedArena: 0, rarity: "rare" },
-    { id: 6, name: "Espadachim", type: "troop", category: "support", elixir: 4, icon: "🤺", unlockedArena: 0, rarity: "epic" },
+    { id: 6, name: "Príncipe das Trevas", nameEn: "Dark Prince", type: "troop", category: "support", elixir: 4, icon: "🤺", unlockedArena: 0, rarity: "epic" },
     { id: 7, name: "Príncipe", type: "troop", category: "support", elixir: 5, icon: "🐴", unlockedArena: 0, rarity: "epic" },
     { id: 8, name: "Bebê Dragão", type: "troop", category: "air", elixir: 4, icon: "🐲", unlockedArena: 0, rarity: "epic" },
     { id: 9, name: "Esqueletos", type: "troop", category: "cycle", elixir: 1, icon: "💀", unlockedArena: 2, rarity: "common" },
     { id: 10, name: "Valquíria", type: "troop", category: "support", elixir: 4, icon: "🪓", unlockedArena: 2, rarity: "rare" },
-    { id: 11, name: "Invocador de Esqueletos", type: "troop", category: "support", elixir: 4, icon: "🧙", unlockedArena: 2, rarity: "epic" },
+    { id: 11, name: "Exército de Esqueletos", nameEn: "Skeleton Army", type: "troop", category: "support", elixir: 4, icon: "💀", unlockedArena: 2, rarity: "epic" },
     { id: 12, name: "Bruxa", type: "troop", category: "support", elixir: 5, icon: "🧙‍♀️", unlockedArena: 0, rarity: "epic" },
-    { id: 13, name: "Bárbara Elite", type: "troop", category: "tank", elixir: 6, icon: "⚔️⚔️", unlockedArena: 3, rarity: "common" },
+    { id: 13, name: "Bárbaros de Elite", nameEn: "Elite Barbarians", type: "troop", category: "tank", elixir: 6, icon: "⚔️⚔️", unlockedArena: 3, rarity: "common" },
     { id: 14, name: "Gigante Real", type: "troop", category: "tank", elixir: 6, icon: "👑", unlockedArena: 7, rarity: "rare" },
     { id: 15, name: "P.E.K.K.A", type: "troop", category: "tank", elixir: 7, icon: "🤖", unlockedArena: 4, rarity: "epic" },
-    { id: 16, name: "Horda de Goblins", type: "troop", category: "support", elixir: 3, icon: "👹👹", unlockedArena: 1, rarity: "common" },
-    { id: 17, name: "Horda de Servos", type: "troop", category: "air", elixir: 3, icon: "🦇", unlockedArena: 0, rarity: "common" },
-    { id: 18, name: "Espíritos de Fogo", type: "troop", category: "cycle", elixir: 1, icon: "🔥", unlockedArena: 5, rarity: "common" },
-    { id: 19, name: "Espíritos de Gelo", type: "troop", category: "cycle", elixir: 1, icon: "❄️", unlockedArena: 8, rarity: "common" },
+    { id: 16, name: "Gangue de Goblins", nameEn: "Goblin Gang", type: "troop", category: "support", elixir: 3, icon: "👹👹", unlockedArena: 1, rarity: "common" },
+    { id: 17, name: "Servos", nameEn: "Minions", type: "troop", category: "air", elixir: 3, icon: "🦇", unlockedArena: 0, rarity: "common" },
+    { id: 18, name: "Espírito de Fogo", nameEn: "Fire Spirit", type: "troop", category: "cycle", elixir: 1, icon: "🔥", unlockedArena: 5, rarity: "common" },
+    { id: 19, name: "Espírito de Gelo", nameEn: "Ice Spirit", type: "troop", category: "cycle", elixir: 1, icon: "❄️", unlockedArena: 8, rarity: "common" },
     { id: 20, name: "Golem", type: "troop", category: "tank", elixir: 8, icon: "🗿", unlockedArena: 6, rarity: "epic" },
     { id: 21, name: "Megacavaleiro", type: "troop", category: "tank", elixir: 7, icon: "🛡️", unlockedArena: 7, rarity: "legendary" },
-    { id: 22, name: "Montador de Porcos", type: "troop", category: "support", elixir: 4, icon: "🐷", unlockedArena: 10, rarity: "rare" },
+    { id: 22, name: "Corredor", nameEn: "Hog Rider", type: "troop", category: "support", elixir: 4, icon: "🐷", unlockedArena: 10, rarity: "rare" },
     { id: 23, name: "Balão", type: "troop", category: "air", elixir: 5, icon: "🎈", unlockedArena: 0, rarity: "epic" },
-    { id: 24, name: "Lava Hound", type: "troop", category: "air", elixir: 7, icon: "🌋", unlockedArena: 4, rarity: "legendary" },
+    { id: 24, name: "Cão de Lava", nameEn: "Lava Hound", type: "troop", category: "air", elixir: 7, icon: "🌋", unlockedArena: 4, rarity: "legendary" },
     { id: 25, name: "Mosqueteira", type: "troop", category: "ranged", elixir: 4, icon: "🔫", unlockedArena: 0, rarity: "rare" },
     { id: 26, name: "Bárbaro", type: "troop", category: "tank", elixir: 5, icon: "🪓🪓", unlockedArena: 3, rarity: "common" },
     { id: 27, name: "Mago", type: "troop", category: "ranged", elixir: 5, icon: "🧙‍♂️", unlockedArena: 0, rarity: "rare" },
-    { id: 28, name: "Caçadora", type: "troop", category: "ranged", elixir: 4, icon: "🏹", unlockedArena: 11, rarity: "epic" },
-    { id: 29, name: "Megaservos", type: "troop", category: "air", elixir: 7, icon: "🦇🦇", unlockedArena: 11, rarity: "epic" },
-    { id: 30, name: "Executor", type: "troop", category: "ranged", elixir: 5, icon: "🪓", unlockedArena: 9, rarity: "epic" },
+    { id: 28, name: "Caçador", nameEn: "Hunter", type: "troop", category: "ranged", elixir: 4, icon: "🏹", unlockedArena: 11, rarity: "epic" },
+    { id: 29, name: "Mega Servo", nameEn: "Mega Minion", type: "troop", category: "air", elixir: 3, icon: "🦇", unlockedArena: 11, rarity: "rare" },
+    { id: 30, name: "Carrasco", nameEn: "Executioner", type: "troop", category: "ranged", elixir: 5, icon: "🪓", unlockedArena: 9, rarity: "epic" },
 
     // CONSTRUÇÕES (BUILDINGS)
     { id: 31, name: "Canhão", type: "building", category: "defense", elixir: 3, icon: "🔫", unlockedArena: 0, rarity: "common" },
@@ -79,7 +79,7 @@ const CARDS = [
     { id: 33, name: "Cabana de Goblins", type: "building", category: "defense", elixir: 5, icon: "🏠", unlockedArena: 1, rarity: "rare" },
     { id: 34, name: "Torre Inferno", type: "building", category: "defense", elixir: 5, icon: "🔥", unlockedArena: 4, rarity: "rare" },
     { id: 35, name: "Torre Tesla", type: "building", category: "defense", elixir: 4, icon: "⚡", unlockedArena: 4, rarity: "common" },
-    { id: 36, name: "Bomba da Gigante", type: "building", category: "defense", elixir: 4, icon: "💣", unlockedArena: 8, rarity: "epic" },
+    { id: 36, name: "Esqueleto Gigante", nameEn: "Giant Skeleton", type: "troop", category: "tank", elixir: 6, icon: "💣", unlockedArena: 8, rarity: "epic" },
     { id: 37, name: "Fornalha", type: "building", category: "defense", elixir: 4, icon: "🔥", unlockedArena: 5, rarity: "rare" },
     { id: 38, name: "Torre de Bombas", type: "building", category: "defense", elixir: 5, icon: "💣", unlockedArena: 2, rarity: "rare" },
     { id: 39, name: "Coletor de Elixir", type: "building", category: "defense", elixir: 6, icon: "⚗️", unlockedArena: 6, rarity: "rare" },
@@ -93,22 +93,28 @@ const CARDS = [
     { id: 45, name: "Raio", type: "spell", category: "heavy_spell", elixir: 6, icon: "⚡⚡", unlockedArena: 0, rarity: "epic" },
     { id: 46, name: "Foguete", type: "spell", category: "heavy_spell", elixir: 6, icon: "🚀", unlockedArena: 3, rarity: "rare" },
     { id: 47, name: "Tronco", type: "spell", category: "light_spell", elixir: 2, icon: "🪵", unlockedArena: 6, rarity: "legendary" },
-    { id: 48, name: "Congelamento", type: "spell", category: "heavy_spell", elixir: 4, icon: "❄️❄️", unlockedArena: 8, rarity: "epic" },
+    { id: 48, name: "Gelo", nameEn: "Freeze", type: "spell", category: "heavy_spell", elixir: 4, icon: "❄️❄️", unlockedArena: 8, rarity: "epic" },
     { id: 49, name: "Tornado", type: "spell", category: "light_spell", elixir: 3, icon: "🌪️", unlockedArena: 11, rarity: "epic" },
     { id: 50, name: "Espelho", type: "spell", category: "light_spell", elixir: 1, icon: "🪞", unlockedArena: 5, rarity: "epic" },
     { id: 51, name: "Clone", type: "spell", category: "light_spell", elixir: 3, icon: "👥", unlockedArena: 8, rarity: "epic" },
     { id: 52, name: "Fúria", type: "spell", category: "light_spell", elixir: 2, icon: "😡", unlockedArena: 6, rarity: "epic" },
-    { id: 53, name: "Bola de Neve", type: "spell", category: "light_spell", elixir: 2, icon: "⛄", unlockedArena: 8, rarity: "common" },
+    { id: 53, name: "Bola de Neve Gigante", nameEn: "Giant Snowball", type: "spell", category: "light_spell", elixir: 2, icon: "⛄", unlockedArena: 8, rarity: "common" },
     { id: 54, name: "Terremoto", type: "spell", category: "heavy_spell", elixir: 3, icon: "🌋", unlockedArena: 6, rarity: "rare" },
 
     // Cartas recentes adicionadas com fontes oficiais e arenas de desbloqueio atuais; o catálogo ainda é parcial.
     { id: 55, name: "Berserker", aliases: ["Berserker"], type: "troop", category: "cycle", elixir: 2, icon: "🪓", unlockedArena: 9, rarity: "rare", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/february-events-challenges-2/" },
-    { id: 56, name: "Rune Giant", aliases: ["Gigante Rúnica", "Gigante Rúnico"], type: "troop", category: "tank", elixir: 4, icon: "🔮", unlockedArena: 9, rarity: "epic", source: "https://www.youtube.com/watch?v=DPPcV0-0QWs" },
-    { id: 57, name: "Spirit Empress", aliases: ["Imperatriz Espiritual", "Emperatriz Espiritual"], type: "troop", category: "air", elixir: 4.5, elixirOptions: [3, 6], elixirLabel: "3/6", icon: "👸", unlockedArena: 15, rarity: "legendary", description: "Forma terrestre custa 3; forma aérea custa 6. A média do deck estima 4,5 para esta carta.", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/" },
-    { id: 58, name: "Vines", aliases: ["Trepadeiras"], type: "spell", category: "light_spell", elixir: 3, icon: "🌿", unlockedArena: 8, rarity: "epic", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-back-to-drool/" },
+    { id: 56, name: "Gigante Rúnico", nameEn: "Rune Giant", aliases: ["Rune Giant", "Gigante Rúnica"], type: "troop", category: "tank", elixir: 4, icon: "🔮", unlockedArena: 9, rarity: "epic", source: "https://www.youtube.com/watch?v=DPPcV0-0QWs" },
+    { id: 57, name: "Imperatriz Espiritual", nameEn: "Spirit Empress", aliases: ["Spirit Empress", "Emperatriz Espiritual"], type: "troop", category: "air", elixir: 4.5, elixirOptions: [3, 6], elixirLabel: "3/6", icon: "👸", unlockedArena: 15, rarity: "legendary", description: "Forma terrestre custa 3; forma aérea custa 6. A média do deck estima 4,5 para esta carta.", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/" },
+    { id: 58, name: "Trepadeiras", nameEn: "Vines", aliases: ["Vines"], type: "spell", category: "light_spell", elixir: 3, icon: "🌿", unlockedArena: 8, rarity: "epic", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-back-to-drool/" },
     { id: 59, name: "Ronin", type: "troop", category: "support", elixir: 5, icon: "🥷", unlockedArena: 14, rarity: "legendary", source: "https://support.clashroyale.com/hc/en-us/articles/52628613095835-What-s-New-July-2026" },
-    { id: 60, name: "Minion Giant", aliases: ["Gigante Servo", "Gigante dos Servos"], type: "troop", category: "air", elixir: 4, icon: "🪽", unlockedArena: 5, rarity: "rare", source: "https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" }
+    { id: 60, name: "Gigante Servo", nameEn: "Minion Giant", aliases: ["Gigante dos Servos"], type: "troop", category: "air", elixir: 4, icon: "🪽", unlockedArena: 5, rarity: "rare", source: "https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" },
+    { id: 61, name: "Rei Bárbaro", nameEn: "Barbarian King", type: "troop", category: "tank", elixir: 7, icon: "👑", unlockedArena: 15, rarity: "champion", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/" },
+    { id: 62, name: "Arqueira Rainha", nameEn: "Archer Queen", type: "troop", category: "ranged", elixir: 5, icon: "🏹", unlockedArena: 15, rarity: "champion", variants: ["evolution"], source: "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/" },
+    { id: 63, name: "Mago de Gelo Herói", nameEn: "Hero Ice Wizard", type: "troop", category: "ranged", elixir: 3, icon: "❄️", unlockedArena: 15, rarity: "hero", source: "https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" },
+    { id: 64, name: "Mago Elétrico Herói", nameEn: "Hero Electro Wizard", type: "troop", category: "ranged", elixir: 4, icon: "⚡", unlockedArena: 15, rarity: "hero", source: "https://support.supercell.com/clash-royale/en/articles/watts-new-october-2026.html" }
 ];
+
+const CARD_VARIANTS = [{ cardId: 62, variant: "Evolução de Campeã", variantEn: "Champion Evolution", announcedAt: "2026-12-07", source: "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/" }];
 
 // ===== PLAY STYLES =====
 const PLAY_STYLES = {

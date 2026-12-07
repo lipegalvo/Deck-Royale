@@ -56,11 +56,34 @@
                     <i class="fas fa-user"></i> Perfil
                 </button>
             </nav>
+            <button class="settings-btn" id="settingsOpenBtn" type="button" aria-haspopup="dialog" aria-controls="settingsDialog" aria-label="Abrir configurações">
+                <i class="fas fa-gear" aria-hidden="true"></i><span data-i18n="Configurações">Configurações</span>
+            </button>
             <button class="mobile-menu-btn" type="button" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="primaryNavigation">
                 <i class="fas fa-bars"></i>
             </button>
         </div>
     </header>
+
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+        <form method="dialog" class="settings-dialog-form">
+            <div class="settings-dialog-header">
+                <h2 id="settingsTitle" data-i18n="Configurações">Configurações</h2>
+                <button class="settings-close-btn" type="submit" aria-label="Fechar configurações">×</button>
+            </div>
+            <label for="languageSelect" data-i18n="Idioma">Idioma</label>
+            <select id="languageSelect" class="arena-select">
+                <option value="pt-BR">Português (Brasil)</option>
+                <option value="en">English</option>
+            </select>
+            <label for="themeSelect" data-i18n="Tema">Tema</label>
+            <select id="themeSelect" class="arena-select">
+                <option value="dark" data-i18n="Escuro">Escuro</option>
+                <option value="light" data-i18n="Claro">Claro</option>
+            </select>
+            <p class="settings-note" data-i18n="As preferências ficam salvas neste navegador.">As preferências ficam salvas neste navegador.</p>
+        </form>
+    </dialog>
 
     <!-- Hero Section -->
     <section class="hero">
@@ -324,13 +347,14 @@
     <footer class="footer">
         <div class="container">
             <p>&copy; 2026 Deck Royale - Gerador Inteligente de Decks</p>
-            <p class="data-attribution">Cartas recentes e arenas revisadas em <time id="gameDataUpdatedAt" datetime="2026-11-17">17/11/2026</time>. Fontes: <a href="https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" target="_blank" rel="noopener noreferrer">Supercell — Minion Giant</a>, <a href="https://support.clashroyale.com/hc/en-us/articles/52628613095835-What-s-New-July-2026" target="_blank" rel="noopener noreferrer">Supercell — Ronin</a>, <a href="https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/" target="_blank" rel="noopener noreferrer">Supercell — arenas 29–32</a> e <a href="https://royaleapi.com/blog/2026-q1-update-march-2026?lang=en" target="_blank" rel="noopener noreferrer">RoyaleAPI — nomes das arenas e troféus</a>.</p>
+            <p class="data-attribution">Cartas recentes e arenas revisadas em <time id="gameDataUpdatedAt" datetime="2026-12-07">07/12/2026</time>. Fontes: <a href="https://support.clashroyale.com/hc/en-us/articles/54836231287963-What-s-New-September-2026" target="_blank" rel="noopener noreferrer">Supercell — Minion Giant</a>, <a href="https://support.clashroyale.com/hc/en-us/articles/52628613095835-What-s-New-July-2026" target="_blank" rel="noopener noreferrer">Supercell — Ronin</a>, <a href="https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/" target="_blank" rel="noopener noreferrer">Supercell — arenas 29–32</a> e <a href="https://royaleapi.com/blog/2026-q1-update-march-2026?lang=en" target="_blank" rel="noopener noreferrer">RoyaleAPI — nomes das arenas e troféus</a>.</p>
             <p class="disclaimer">Ferramenta independente, sem integração com estatísticas de partidas em tempo real e sem afiliação oficial com Clash Royale.</p>
         </div>
     </footer>
 
     <!-- Scripts -->
     <script src="js/data.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/deckGenerator.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/main.js"></script>

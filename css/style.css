@@ -125,6 +125,20 @@ body {
     font-size: 1.2rem;
 }
 
+.settings-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; border: 1px solid var(--primary); border-radius: 10px; color: var(--text-light); background: var(--bg-card); cursor: pointer; font: inherit; font-size: 0.9rem; }
+.settings-dialog { width: min(92vw, 420px); margin: auto; padding: 1.5rem; border: 1px solid var(--primary); border-radius: 18px; color: var(--text-light); background: var(--bg-dark); box-shadow: 0 18px 60px var(--shadow); }
+.settings-dialog::backdrop { background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); }
+.settings-dialog-form { display: grid; gap: 0.75rem; }
+.settings-dialog-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.settings-dialog-header h2 { font-size: 1.35rem; }
+.settings-close-btn { border: 0; background: transparent; color: var(--text-light); font-size: 1.8rem; cursor: pointer; }
+.settings-note { margin-top: 0.35rem; color: var(--text-gray); font-size: 0.85rem; }
+
+:root[data-theme="light"] { --bg-dark: #e2e8f0; --bg-darker: #f8fafc; --bg-card: #fff; --bg-card-hover: #dbeafe; --text-light: #172033; --text-gray: #475569; --shadow: rgba(15, 23, 42, 0.18); --glow: rgba(99, 102, 241, 0.2); }
+:root[data-theme="light"] body { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 65%, #ede9fe 100%); }
+:root[data-theme="light"] .header { background: rgba(248, 250, 252, 0.96); }
+:root[data-theme="light"] .settings-dialog { background: #fff; }
+
 /* ===== HERO SECTION ===== */
 .hero {
     text-align: center;
@@ -427,6 +441,8 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
 }
+
+.card-variant { display: block; color: var(--accent); font-size: 0.62rem; line-height: 1.25; }
 
 .card-elixir {
     position: absolute;
@@ -1229,6 +1245,8 @@ body {
     .mobile-menu-btn {
         display: block;
     }
+
+    .settings-btn { margin-left: auto; }
 
     .profile-container {
         grid-template-columns: 1fr;

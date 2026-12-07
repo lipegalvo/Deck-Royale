@@ -371,11 +371,11 @@ class DeckGenerator {
         let strategy = [];
 
         if (pullBuildings.length > 0) {
-            strategy.push(`Use ${pullBuildings[0].name} para puxar tropas que avancem pelo chão e ganhar tempo.`);
+            strategy.push(`Use ${getCardName(pullBuildings[0])} para puxar tropas que avancem pelo chão e ganhar tempo.`);
         }
 
         if (airDefenders.length > 0) {
-            const names = airDefenders.slice(0, 2).map(card => card.name).join(' e ');
+            const names = airDefenders.slice(0, 2).map(card => getCardName(card)).join(' e ');
             strategy.push(`${names} ajudam a responder a tropas aéreas; preserve pelo menos uma resposta para o ataque principal do oponente.`);
         } else {
             strategy.push("Defesa aérea limitada: evite gastar todas as tropas de longo alcance antes de identificar as ameaças do oponente.");
@@ -384,9 +384,9 @@ class DeckGenerator {
         if (spells.length > 0) {
             const areaSpell = spells.find(card => this.getCardRoles(card).splash);
             if (areaSpell) {
-                strategy.push(`Guarde ${areaSpell.name} para remover tropas agrupadas ou apoiar uma defesa importante.`);
+                strategy.push(`Guarde ${getCardName(areaSpell)} para remover tropas agrupadas ou apoiar uma defesa importante.`);
             } else {
-                strategy.push(`Use ${spells[0].name} pelo efeito específico do feitiço; não gaste a carta apenas para ciclar.`);
+                strategy.push(`Use ${getCardName(spells[0])} pelo efeito específico do feitiço; não gaste a carta apenas para ciclar.`);
             }
         }
 
@@ -400,10 +400,10 @@ class DeckGenerator {
 
         if (winConditions.length > 0) {
             const mainCard = winConditions[0];
-            strategy.push(`Use ${mainCard.name} como condição principal de vitória; tente jogá-la depois de defender ou quando o oponente estiver sem elixir.`);
+            strategy.push(`Use ${getCardName(mainCard)} como condição principal de vitória; tente jogá-la depois de defender ou quando o oponente estiver sem elixir.`);
             const supportCard = support.find(card => card.id !== mainCard.id);
             if (supportCard) {
-                strategy.push(`Apoie o avanço com ${supportCard.name}, sem comprometer elixir demais no mesmo push.`);
+                strategy.push(`Apoie o avanço com ${getCardName(supportCard)}, sem comprometer elixir demais no mesmo push.`);
             }
         } else {
             strategy.push("O catálogo não identifica uma condição de vitória clara neste conjunto; pressione com contra-ataques curtos e evite pushes caros.");
@@ -429,29 +429,29 @@ class DeckGenerator {
         const airSupport = cards.find(card => card.category === 'air' && card.id !== 24);
         const areaSupport = cards.find(card => this.getCardRoles(card).splash && card.id !== 49);
 
-        if (has(24) && airSupport) combos.push(`Lava Hound + ${airSupport.name}: monte a pressão aérea atrás do tanque voador.`);
+        if (has(24) && airSupport) combos.push(`Cão de Lava + ${getCardName(airSupport)}: monte a pressão aérea atrás do tanque voador.`);
         if (has(23) && has(48)) combos.push("Balão + Congelamento: use o feitiço apenas quando ele puder abrir uma janela real para o Balão.");
         if (has(22) && has(54)) combos.push("Montador de Porcos + Terremoto: pressione construções defensivas e acompanhe o ciclo do oponente.");
         if (has(40)) {
             const cheap = cards.find(card => card.elixir <= 2.5 && card.id !== 40);
-            if (cheap) combos.push(`X-Besta + ${cheap.name}: use a carta barata para defender enquanto a X-Besta mantém pressão.`);
+            if (cheap) combos.push(`X-Besta + ${getCardName(cheap)}: use a carta barata para defender enquanto a X-Besta mantém pressão.`);
         }
-        if (has(49) && areaSupport) combos.push(`Tornado + ${areaSupport.name}: agrupe tropas para aproveitar o dano em área.`);
+        if (has(49) && areaSupport) combos.push(`Tornado + ${getCardName(areaSupport)}: agrupe tropas para aproveitar o dano em área.`);
         if (has(51)) {
             const cloneTarget = cards.find(card => CARD_ROLE_IDS.cloneSynergy.has(card.id));
-            if (cloneTarget) combos.push(`Clone + ${cloneTarget.name}: procure uma janela segura, pois tropas clonadas são frágeis a dano em área.`);
+            if (cloneTarget) combos.push(`Clone + ${getCardName(cloneTarget)}: procure uma janela segura, pois tropas clonadas são frágeis a dano em área.`);
         }
         if (winConditions.length > 0 && support.length > 0 && combos.length < 2) {
             const supportCard = support.find(card => card.id !== winConditions[0].id);
-            if (supportCard) combos.push(`${winConditions[0].name} + ${supportCard.name}: condição de vitória com suporte para atravessar a defesa.`);
+            if (supportCard) combos.push(`${getCardName(winConditions[0])} + ${getCardName(supportCard)}: condição de vitória com suporte para atravessar a defesa.`);
         }
 
         if (combos.length === 0) {
             const spells = cards.filter(card => card.type === 'spell');
             if (spells.length > 0 && winConditions.length > 0) {
-                combos.push(`Combine ${spells[0].name} com ${winConditions[0].name} quando a defesa inimiga estiver vulnerável.`);
+                combos.push(`Combine ${getCardName(spells[0])} com ${getCardName(winConditions[0])} quando a defesa inimiga estiver vulnerável.`);
             } else if (spells.length > 0) {
-                combos.push(`Use ${spells[0].name} para apoiar uma defesa e iniciar um contra-ataque.`);
+                combos.push(`Use ${getCardName(spells[0])} para apoiar uma defesa e iniciar um contra-ataque.`);
             } else {
                 combos.push("Defenda primeiro e transforme as tropas sobreviventes em um contra-ataque.");
             }
@@ -503,7 +503,7 @@ class DeckGenerator {
         if (airAnswers < 2) {
             const keyAirUnit = airUnits[0];
             weaknesses.push(keyAirUnit
-                ? `Poucas respostas contra ataques aéreos; preserve ${keyAirUnit.name} para as ameaças que também voam.`
+                ? `Poucas respostas contra ataques aéreos; preserve ${getCardName(keyAirUnit)} para as ameaças que também voam.`
                 : "Poucas respostas confiáveis contra ataques aéreos; este deck depende principalmente dos feitiços.");
         }
 

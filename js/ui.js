@@ -45,10 +45,12 @@ class UIManager {
         this.currentFilter = 'all';
         this.trainerDeck = [];
         this.trainerInitialized = false;
+        this.currentSection = 'builder';
     }
 
     // Initialize UI components
     init() {
+        initializeSettings();
         this.renderArenas();
         this.setupEventListeners();
         this.setupNavigation();
@@ -61,7 +63,7 @@ class UIManager {
         const timeElement = document.getElementById('gameDataUpdatedAt');
         if (!timeElement || !GAME_DATA_UPDATED_AT) return;
         timeElement.dateTime = GAME_DATA_UPDATED_AT;
-        timeElement.textContent = new Date(`${GAME_DATA_UPDATED_AT}T12:00:00`).toLocaleDateString('pt-BR');
+        timeElement.textContent = new Date(`${GAME_DATA_UPDATED_AT}T12:00:00`).toLocaleDateString(currentLanguage());
         timeElement.title = GAME_DATA_SOURCE;
     }
 
@@ -118,7 +120,7 @@ class UIManager {
 
         const filteredCards = availableCards.filter(card => {
             const matchesType = this.currentFilter === 'all' || card.type === this.currentFilter;
-            const searchableNames = [card.name, ...(card.aliases || [])]
+            const searchableNames = [card.name, card.nameEn, getCardName(card), ...(card.aliases || [])]
                 .map(name => this.normalizeCardSearch(name));
             const matchesName = !query || searchableNames.some(name => name.includes(query));
             const costs = card.elixirOptions || [card.elixir];
@@ -129,8 +131,9 @@ class UIManager {
             });
             return matchesType && matchesName && matchesCost;
         });
-        document.getElementById('cardsResultsCount').textContent =
-            `${filteredCards.length} de ${availableCards.length} cartas`;
+        document.getElementById('cardsResultsCount').textContent = currentLanguage() === 'en'
+            ? `${filteredCards.length} of ${availableCards.length} cards`
+            : `${filteredCards.length} de ${availableCards.length} cartas`;
 
         if (filteredCards.length === 0) {
             cardsGrid.innerHTML = '<p class="empty-message">Nenhuma carta encontrada com esses filtros.</p>';
@@ -155,7 +158,8 @@ class UIManager {
             cardItem.innerHTML = `
                 <div class="card-elixir">${card.elixirLabel || card.elixir}</div>
                 <div class="card-icon">${card.icon}</div>
-                <div class="card-name">${card.name}</div>
+                <div class="card-name">${getCardName(card)}</div>
+                ${getCardVariantLabel(card) ? `<div class="card-variant">${getCardVariantLabel(card)}</div>` : ''}
                 <div class="card-rarity">${this.getRarityLabel(card.rarity)}</div>
             `;
 
@@ -171,7 +175,8 @@ class UIManager {
     getRarityLabel(rarity) {
         const labels = {
             common: 'Comum', rare: 'Rara', epic: 'Épica',
-            legendary: 'Lendária', champion: 'Campeão'
+            legendary: 'Lendária', champion: currentLanguage() === 'en' ? 'Champion' : 'Campeão',
+            hero: currentLanguage() === 'en' ? 'Hero' : 'Herói'
         };
         return labels[rarity] || '';
     }
@@ -295,6 +300,7 @@ class UIManager {
 
     // Show specific section
     showSection(sectionId) {
+        this.currentSection = sectionId;
         document.querySelectorAll('.content-section').forEach(section => {
             section.classList.remove('active');
         });
@@ -373,7 +379,8 @@ class UIManager {
             cardDiv.innerHTML = `
                 <div class="deck-card-elixir">${card.elixirLabel || card.elixir}</div>
                 <div class="deck-card-icon">${card.icon}</div>
-                <div class="deck-card-name">${card.name}</div>
+                <div class="deck-card-name">${getCardName(card)}</div>
+                ${getCardVariantLabel(card) ? `<div class="card-variant">${getCardVariantLabel(card)}</div>` : ''}
                 <div class="deck-card-type">${this.getTypeLabel(card.type)}</div>
             `;
             deckCards.appendChild(cardDiv);
@@ -435,6 +442,7 @@ class UIManager {
 
     // Get type label in Portuguese
     getTypeLabel(type) {
+        if (currentLanguage() === 'en') return { troop: 'Troop', building: 'Building', spell: 'Spell' }[type] || type;
         const labels = {
             'troop': 'Tropa',
             'building': 'Construção',
@@ -477,7 +485,7 @@ class UIManager {
         const shareUrl = new URL(window.location.href);
         shareUrl.searchParams.set('deck', ids.join('-'));
         const text = `Meu deck "${deck.category}" (${deck.avgElixir} de elixir).\n` +
-            `Cartas: ${deck.cards.map(card => card.name).join(', ')}\n` +
+            `Cartas: ${deck.cards.map(card => getCardName(card)).join(', ')}\n` +
             `Código de importação: ${code}`;
         const shareData = { title: 'Meu Deck - Deck Royale', text, url: shareUrl.toString() };
 
@@ -640,7 +648,8 @@ class UIManager {
                     ${cards.map(card => `
                         <div class="meta-card-mini">
                             <div class="meta-card-icon">${card.icon}</div>
-                            <div>${card.name}</div>
+                            <div>${getCardName(card)}</div>
+                            ${getCardVariantLabel(card) ? `<small class="card-variant">${getCardVariantLabel(card)}</small>` : ''}
                         </div>
                     `).join('')}
                 </div>
@@ -666,12 +675,14 @@ class UIManager {
         const type = document.getElementById('trainerTypeFilter').value;
         const rarity = document.getElementById('trainerRarityFilter').value;
         const cards = CARDS.filter(card => {
-            const names = [card.name, ...(card.aliases || [])].map(name => this.normalizeCardSearch(name));
+            const names = [card.name, card.nameEn, getCardName(card), ...(card.aliases || [])].map(name => this.normalizeCardSearch(name));
             return (!query || names.some(name => name.includes(query))) &&
                 (type === 'all' || card.type === type) &&
                 (rarity === 'all' || card.rarity === rarity);
         });
-        document.getElementById('trainerResultsCount').textContent = `${cards.length} de ${CARDS.length} cartas`;
+        document.getElementById('trainerResultsCount').textContent = currentLanguage() === 'en'
+            ? `${cards.length} of ${CARDS.length} cards`
+            : `${cards.length} de ${CARDS.length} cartas`;
 
         if (cards.length === 0) {
             trainerCardsGrid.innerHTML = '<p class="empty-message">Nenhuma carta encontrada com esses filtros.</p>';
@@ -684,7 +695,8 @@ class UIManager {
             cardItem.innerHTML = `
                 <div class="card-elixir">${card.elixirLabel || card.elixir}</div>
                 <div class="card-icon">${card.icon}</div>
-                <div class="card-name">${card.name}</div>
+                <div class="card-name">${getCardName(card)}</div>
+                ${getCardVariantLabel(card) ? `<div class="card-variant">${getCardVariantLabel(card)}</div>` : ''}
                 <div class="card-rarity">${this.getRarityLabel(card.rarity)}</div>
             `;
             cardItem.addEventListener('click', () => this.addToTrainerDeck(card));
@@ -727,7 +739,8 @@ class UIManager {
                 slot.innerHTML = `
                     <button class="remove-card-btn" onclick="uiManager.removeFromTrainerDeck(${i})">×</button>
                     <div class="card-icon">${card.icon}</div>
-                    <div class="card-name">${card.name}</div>
+                    <div class="card-name">${getCardName(card)}</div>
+                    ${getCardVariantLabel(card) ? `<small class="card-variant">${getCardVariantLabel(card)}</small>` : ''}
                     <div class="card-elixir">${card.elixirLabel || card.elixir}</div>
                 `;
                 trainerDeckEl.appendChild(slot);
