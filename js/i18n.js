@@ -97,7 +97,6 @@ function applyLocale(language = activeLanguage) {
     translateSubtree(document.body);
     if (typeof uiManager === 'undefined') return;
     uiManager.updateDataTimestamp();
-    uiManager.renderArenas();
     if (uiManager.selectedArena) uiManager.renderAvailableCards();
     if (uiManager.trainerInitialized) uiManager.renderTrainerCards();
     if (uiManager.trainerDeck.length) uiManager.updateTrainerDeck();
